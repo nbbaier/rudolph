@@ -29,6 +29,11 @@ TypeScript solutions use `tsx` on Node.js and Bun's native loader on Bun; your
 workspace does not need its own `tsx` installation. Both support enums and
 extensionless relative imports.
 
+When you select Bun during `rudolph init`, the generated package scripts use
+`bun --bun rudolph` so `bun run run:sample` and `bun run run:input` execute your
+solutions with Bun, including access to Bun APIs. Other package managers generate
+scripts that use the default Node.js executable.
+
 ## Quick Start
 
 The easiest way to get started is to initialize a new workspace:

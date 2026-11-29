@@ -10,6 +10,7 @@ import { spawnSync } from "node:child_process";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
+import { scaffoldProject } from "../../src/utils/init/scaffold";
 
 const repoRoot = path.resolve(import.meta.dir, "../..");
 const cliPath = path.join(repoRoot, "dist/index.mjs");
@@ -23,6 +24,50 @@ beforeAll(() => {
 	expect(build.error).toBeUndefined();
 	expect(build.status, build.stderr).toBe(0);
 }, 35_000);
+
+test("a generated Bun project's sample script runs the local CLI with Bun", async () => {
+	const workspace = fs.mkdtempSync(
+		path.join(os.tmpdir(), "rudolph-bun-script-"),
+	);
+	try {
+		await scaffoldProject({
+			projectName: "bun-solutions",
+			cwd: workspace,
+			packageManager: "bun",
+			aocSession: "",
+			aocYear: "2025",
+			aocUserAgent: "",
+			solutionsDir: "solutions",
+		});
+		// Stand in for the bin link created by a local package installation.
+		const binDir = path.join(workspace, "node_modules/.bin");
+		fs.mkdirSync(binDir, { recursive: true });
+		fs.symlinkSync(cliPath, path.join(binDir, "rudolph"));
+		const dayPath = path.join(workspace, "solutions/2025/day01");
+		fs.mkdirSync(dayPath, { recursive: true });
+		fs.writeFileSync(path.join(dayPath, "sample.txt"), "hello\n");
+		fs.writeFileSync(
+			path.join(dayPath, "index.ts"),
+			`export default {
+				p1: () => typeof Bun !== "undefined" ? "bun-runtime" : "node-runtime",
+				p2: () => Bun.file(import.meta.path).size > 0 ? "bun-api" : "empty",
+			};`,
+		);
+		const result = spawnSync("bun", ["run", "run:sample", "2025", "01"], {
+			cwd: workspace,
+			env: { ...process.env, OUTPUT_DIR: "./solutions", FORCE_COLOR: "0" },
+			encoding: "utf8",
+			timeout: 15_000,
+		});
+		expect(result.error).toBeUndefined();
+		expect(result.status, result.stderr).toBe(0);
+		expect(result.stdout).toContain("bun-runtime");
+		expect(result.stdout).toContain("bun-api");
+		expect(result.stderr).not.toContain("DEP0205");
+	} finally {
+		fs.rmSync(workspace, { recursive: true, force: true });
+	}
+});
 
 for (const runtime of ["node", "bun"]) {
 	for (const esm of [true, false]) {

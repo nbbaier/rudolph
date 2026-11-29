@@ -82,6 +82,12 @@ describe("init integration tests", () => {
 					fs.readFileSync(path.join(pmDir, "package.json"), "utf-8"),
 				);
 				expect(pkg.packageManager).toContain(`${pm}@`);
+				const executable = pm === "bun" ? "bun --bun rudolph" : "rudolph";
+				expect(pkg.scripts).toEqual({
+					setup: `${executable} setup`,
+					"run:input": `${executable} run input`,
+					"run:sample": `${executable} run sample`,
+				});
 				if (pm === "bun") {
 					expect(pkg.devDependencies["@types/bun"]).toBeDefined();
 				} else {
