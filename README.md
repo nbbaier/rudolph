@@ -20,8 +20,19 @@ A powerful CLI tool for Advent of Code enthusiasts. Set up, run, submit, and tra
 
 ## Prerequisites
 
-- **Node.js** 18+ or **Bun** 1.0+
+- **Node.js** 22.22.2+ (22.x), 24.15.0+ (24.x), or 26+, or **Bun** 1.3.3+
 - A valid Advent of Code session cookie (see [Configuration](#configuration) section)
+
+The installed `rudolph` command uses Node.js, including when installed with Bun.
+To run it with Bun instead, use `bun --bun "$(which rudolph)"` followed by the command arguments.
+TypeScript solutions use `tsx` on Node.js and Bun's native loader on Bun; your
+workspace does not need its own `tsx` installation. Both support enums and
+extensionless relative imports.
+
+When you select Bun during `rudolph init`, the generated package scripts use
+`bun --bun rudolph` so `bun run run:sample` and `bun run run:input` execute your
+solutions with Bun, including access to Bun APIs. Other package managers generate
+scripts that use the default Node.js executable.
 
 ## Quick Start
 

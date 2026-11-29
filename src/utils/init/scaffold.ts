@@ -107,15 +107,16 @@ function generatePackageJson(
 	devDependencies: Record<string, string>,
 	pm: string,
 ) {
+	const rudolph = pm === "bun" ? "bun --bun rudolph" : "rudolph";
 	const pkg = {
 		name: toValidName(name),
 		private: true,
 		type: "module",
 		version: "0.1.0",
 		scripts: {
-			setup: "rudolph setup",
-			"run:input": "rudolph run input",
-			"run:sample": "rudolph run sample",
+			setup: `${rudolph} setup`,
+			"run:input": `${rudolph} run input`,
+			"run:sample": `${rudolph} run sample`,
 		},
 		devDependencies,
 		packageManager: packageManagerSpec(pm),
