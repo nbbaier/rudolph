@@ -1,4 +1,5 @@
 import path from "node:path";
+import { pathToFileURL } from "node:url";
 import type { Command } from "commander";
 import { z } from "zod";
 import { getOutputDir } from "../env";
@@ -77,21 +78,26 @@ function isValidRunner(mod: unknown): mod is RunnerModule {
 	return typeof def.p1 === "function" && typeof def.p2 === "function";
 }
 
-async function importRunner(runnerPath: string): Promise<RunnerModule> {
+async function importRunner(runnerPath: string): Promise<unknown> {
+	const runnerUrl = pathToFileURL(runnerPath).href;
 	if (isBun) {
-		return import(runnerPath);
+		return import(runnerUrl);
 	}
 
-	try {
-		const { register } = await import("node:module");
-		const { pathToFileURL } = await import("node:url");
-
-		register("tsx/esm", pathToFileURL("./"));
-
-		return import(runnerPath);
-	} catch {
-		return import(runnerPath);
+	const { tsImport } = await import("tsx/esm/api");
+	const mod: unknown = await tsImport(runnerUrl, import.meta.url);
+	// tsx treats .ts files as CommonJS in workspaces without type: "module".
+	// Node's CJS namespace then wraps the transpiled default export once more.
+	if (
+		!isValidRunner(mod) &&
+		mod &&
+		typeof mod === "object" &&
+		"default" in mod &&
+		isValidRunner(mod.default)
+	) {
+		return mod.default;
 	}
+	return mod;
 }
 
 export async function executeRunner(
