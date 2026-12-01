@@ -84,7 +84,9 @@ test("the Package's main export is the Library, not the CLI", () => {
 	expect(result.error).toBeUndefined();
 	expect(result.status, result.stderr).toBe(0);
 	// Importing the Library must not start the CLI, which would print usage.
-	expect(result.stdout.trim()).toBe(JSON.stringify(["defineSolution"]));
+	expect(result.stdout.trim()).toBe(
+		JSON.stringify(["blocks", "charGrid", "defineSolution", "ints", "lines"]),
+	);
 	expect(result.stderr).toBe("");
 });
 
