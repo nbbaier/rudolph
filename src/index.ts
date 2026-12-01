@@ -51,6 +51,8 @@ program
 	.option("--no-git", "Do not initialize git repository")
 	.option("--install", "Install dependencies")
 	.option("--no-install", "Do not install dependencies")
+	.option("--helpers", "Copy the starter puzzle helpers into the Project")
+	.option("--no-helpers", "Do not copy the starter puzzle helpers")
 	.action(
 		async (options: {
 			yes?: boolean;
@@ -58,6 +60,7 @@ program
 			solutionsDir?: string;
 			git?: boolean;
 			install?: boolean;
+			helpers?: boolean;
 		}) => {
 			await initCommand({
 				yes: options.yes,
@@ -65,6 +68,7 @@ program
 				solutionsDir: options.solutionsDir,
 				git: options.git,
 				install: options.install,
+				helpers: options.helpers,
 			});
 		},
 	);
