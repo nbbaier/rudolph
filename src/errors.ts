@@ -80,3 +80,12 @@ export class NoConfiguredDayError extends RudolphError {
 		this.name = "NoConfiguredDayError";
 	}
 }
+
+export class NoSampleError extends RudolphError {
+	constructor(samplePath: string, testPath: string) {
+		super(
+			`This day has no Sample: ${samplePath} is missing or empty. Fill in the Sample, or test the Solution against Examples in ${testPath}.`,
+		);
+		this.name = "NoSampleError";
+	}
+}
