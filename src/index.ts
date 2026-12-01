@@ -1,3 +1,4 @@
+import "./require-bun";
 import { createRequire } from "node:module";
 import { Command } from "commander";
 import { answerCommand } from "./commands/answer";

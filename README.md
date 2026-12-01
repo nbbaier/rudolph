@@ -23,6 +23,9 @@ Tooling for solving Advent of Code puzzles in TypeScript with Bun. The `@nbbaier
 
 ## Prerequisites
 
+> [!IMPORTANT]
+> **Rudolph requires [Bun](https://bun.sh) 1.3.3 or later.** Install Bun first. Without it, `bunx` is not found, and `npx @nbbaier/rudolph` fails with a shell error such as `env: bun: No such file or directory`, because the CLI's shebang asks for Bun. Running the CLI with Node directly (`node dist/index.mjs`) prints "rudolph requires Bun" and exits.
+
 - **[Bun](https://bun.sh) 1.3.3+**. Rudolph runs only on Bun: the CLI is a Bun script and `init` always produces a Bun Project.
 - An Advent of Code session cookie, to download inputs and submit answers (see [Configuration](#configuration)).
 

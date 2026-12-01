@@ -34,6 +34,21 @@ test("the Package contains the CLI, built to run on Bun", () => {
 	expect(cli.startsWith("#!/usr/bin/env bun\n")).toBe(true);
 });
 
+test("the CLI says it requires Bun when run by another runtime", () => {
+	const run = spawnSync(
+		"node",
+		[path.join(repoRoot, "dist/index.mjs"), "--version"],
+		{
+			encoding: "utf8",
+			timeout: 15_000,
+		},
+	);
+	if (run.error) return; // Node is not installed here; nothing to check.
+	expect(run.status).toBe(1);
+	expect(run.stderr).toContain("rudolph requires Bun");
+	expect(run.stderr).toContain("https://bun.sh");
+});
+
 test("the Package contains both Library entries with type declarations", () => {
 	expect(packedFiles).toEqual(
 		expect.arrayContaining([
@@ -53,7 +68,11 @@ test("the Library entries pull in no CLI-only dependencies", () => {
 			(match) => match[1],
 		);
 		expect(
-			imports.filter((specifier) => /^(commander|zod|chalk|@clack|arg|jsdom|defuddle|unified|remark)/.test(specifier ?? "")),
+			imports.filter((specifier) =>
+				/^(commander|zod|chalk|@clack|arg|jsdom|defuddle|unified|remark)/.test(
+					specifier ?? "",
+				),
+			),
 		).toEqual([]);
 	}
 });
