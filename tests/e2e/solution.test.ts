@@ -28,7 +28,6 @@ beforeEach(async () => {
 	await scaffoldProject({
 		projectName: "solutions",
 		cwd: workspace,
-		packageManager: "bun",
 		aocSession: "",
 		aocYear: "2025",
 		aocUserAgent: "",
