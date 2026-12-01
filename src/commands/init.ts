@@ -32,6 +32,7 @@ export interface InitOptions {
 	solutionsDir?: string;
 	git?: boolean;
 	install?: boolean;
+	helpers?: boolean;
 }
 
 async function isOnline(): Promise<boolean> {
@@ -194,6 +195,28 @@ async function handleSolutionsDir(ctx: InitContext): Promise<void> {
 		() => ctx.exit(1),
 	);
 	ctx.solutionsPath = path.resolve(ctx.cwd, ctx.solutionsDir);
+}
+
+async function handleStarterHelpers(ctx: InitContext): Promise<void> {
+	if (ctx.starterHelpers === undefined) {
+		ctx.starterHelpers =
+			ctx.yes || ctx.quickMode
+				? true
+				: await handleConfirmPrompt(
+						{
+							message: `Copy starter helpers (point, direction, neighbours, grid, queue) into ./${ctx.solutionsDir}/helpers?`,
+							initialValue: true,
+						},
+						() => ctx.exit(1),
+					);
+	}
+
+	await info(
+		"helpers",
+		ctx.starterHelpers
+			? `Starter helpers will live in ./${ctx.solutionsDir}/helpers`
+			: "Skipped starter helpers",
+	);
 }
 
 async function handleYear(ctx: InitContext): Promise<void> {
@@ -441,6 +464,7 @@ export async function initCommand(options: InitOptions = {}): Promise<void> {
 		solutionsDir: options.solutionsDir,
 		install: options.install,
 		git: options.git,
+		helpers: options.helpers,
 	});
 
 	await verifyNetwork(ctx);
@@ -456,6 +480,7 @@ export async function initCommand(options: InitOptions = {}): Promise<void> {
 	// Core project setup
 	await handleProjectName(ctx);
 	await handleSolutionsDir(ctx);
+	await handleStarterHelpers(ctx);
 
 	// Configuration
 	await handleYear(ctx);
@@ -473,6 +498,7 @@ export async function initCommand(options: InitOptions = {}): Promise<void> {
 				aocYear: ctx.aocYear!,
 				aocUserAgent: ctx.aocUserAgent ?? "",
 				solutionsDir: ctx.solutionsDir!,
+				starterHelpers: ctx.starterHelpers,
 			}),
 	});
 
