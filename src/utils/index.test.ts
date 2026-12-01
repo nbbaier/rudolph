@@ -2,7 +2,12 @@ import { afterEach, beforeEach, describe, expect, test } from "bun:test";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { createSolutionFile, getDayPath, loadFile } from "./index";
+import {
+	createSolutionFile,
+	getDayPath,
+	loadFile,
+	writeDayFiles,
+} from "./index";
 
 describe("loadFile", () => {
 	let tempDir: string;
@@ -112,5 +117,54 @@ describe("createSolutionFile", () => {
 		const solutionPath = path.join(tempDir, "nested", "dir", "index.ts");
 
 		await expect(createSolutionFile(solutionPath)).rejects.toThrow();
+	});
+});
+
+describe("writeDayFiles", () => {
+	let tempDir: string;
+	let paths: { solution: string; sample: string; test: string };
+
+	beforeEach(() => {
+		tempDir = fs.mkdtempSync(path.join(os.tmpdir(), "rudolph-day-"));
+		const dayPath = path.join(tempDir, "2025", "day03");
+		paths = {
+			solution: path.join(dayPath, "index.ts"),
+			sample: path.join(dayPath, "sample.txt"),
+			test: path.join(dayPath, "day03.test.ts"),
+		};
+	});
+
+	afterEach(() => {
+		fs.rmSync(tempDir, { recursive: true, force: true });
+	});
+
+	test("writes the Solution, an empty Sample and the day's test file", async () => {
+		expect(await writeDayFiles(paths, false)).toBe(true);
+
+		expect(fs.readFileSync(paths.solution, "utf-8")).toContain(
+			"export default defineSolution({ p1, p2 });",
+		);
+		expect(fs.readFileSync(paths.sample, "utf-8")).toBe("");
+		expect(fs.readFileSync(paths.test, "utf-8")).toBe(
+			'import { runTests } from "@nbbaier/rudolph/test";\n\nrunTests();\n',
+		);
+	});
+
+	test("leaves an existing day alone unless forced", async () => {
+		await writeDayFiles(paths, false);
+		fs.writeFileSync(paths.solution, "my solution");
+		fs.writeFileSync(paths.test, "my tests");
+
+		expect(await writeDayFiles(paths, false)).toBe(false);
+		expect(fs.readFileSync(paths.solution, "utf-8")).toBe("my solution");
+		expect(fs.readFileSync(paths.test, "utf-8")).toBe("my tests");
+	});
+
+	test("rewrites an existing day's files when forced", async () => {
+		await writeDayFiles(paths, false);
+		fs.writeFileSync(paths.test, "my tests");
+
+		expect(await writeDayFiles(paths, true)).toBe(true);
+		expect(fs.readFileSync(paths.test, "utf-8")).toContain("runTests();");
 	});
 });
