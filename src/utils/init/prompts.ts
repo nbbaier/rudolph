@@ -22,12 +22,12 @@ export interface ConfirmPromptConfig {
 	initialValue?: boolean;
 }
 
-export interface PasswordPromptConfig {
+interface PasswordPromptConfig {
 	type: "password";
 	message: string;
 }
 
-export type PromptConfig =
+type PromptConfig =
 	| TextPromptConfig
 	| SelectPromptConfig
 	| ConfirmPromptConfig
@@ -37,7 +37,7 @@ export type PromptConfig =
  * Show a prompt and return the value.
  * Returns the value if user confirms, calls ctx.exit if cancelled.
  */
-export async function showPrompt(
+async function showPrompt(
 	config: PromptConfig,
 	onCancel: () => never,
 ): Promise<string | boolean> {

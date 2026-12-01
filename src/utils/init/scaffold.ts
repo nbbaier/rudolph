@@ -1,7 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
 import rudolphPkg from "../../../package.json";
-import type { InitContext } from "./context";
 import { getVersion } from "./registry";
 import { toValidName } from "./validation";
 
@@ -15,43 +14,6 @@ const DEV_DEP_FALLBACKS = {
 	"@types/bun": rudolphPkg.devDependencies["@types/bun"].replace(/^[\^~]/, ""),
 	vitest: rudolphPkg.devDependencies.vitest.replace(/^[\^~]/, ""),
 } as const;
-
-export async function scaffold(
-	ctx: Pick<
-		InitContext,
-		| "cwd"
-		| "projectName"
-		| "aocSession"
-		| "aocYear"
-		| "aocUserAgent"
-		| "dryRun"
-		| "tasks"
-		| "exit"
-		| "solutionsDir"
-	>,
-) {
-	const { projectName, cwd, aocSession, aocYear, aocUserAgent, solutionsDir } =
-		ctx;
-
-	if (!projectName || !cwd || !aocYear || !solutionsDir) {
-		ctx.exit(1);
-	}
-
-	ctx.tasks.push({
-		pending: "Scaffold Project",
-		start: "Scaffolding project...",
-		end: "Project scaffolded",
-		while: () =>
-			scaffoldProject({
-				projectName,
-				cwd,
-				aocSession: aocSession ?? "",
-				aocYear,
-				aocUserAgent: aocUserAgent ?? "",
-				solutionsDir,
-			}),
-	});
-}
 
 function generateEnvFile(config: {
 	AOC_SESSION: string;

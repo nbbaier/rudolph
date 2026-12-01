@@ -6,9 +6,9 @@ import {
 	MissingSessionError,
 } from "../errors";
 
-export type StarDisplay = "☆☆" | "★☆" | "★★";
+type StarDisplay = "☆☆" | "★☆" | "★★";
 
-export interface DayStars {
+interface DayStars {
 	day: string;
 	stars: 0 | 1 | 2;
 	display: StarDisplay;

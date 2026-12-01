@@ -91,22 +91,3 @@ export async function recordGuess(
 	await appendEntry(cachePath, entry);
 	await appendEntry(projectPath, entry);
 }
-
-export async function loadYearGuesses(
-	year: string,
-	outputDir?: string,
-): Promise<Record<string, GuessEntry[]>> {
-	const yearDir = path.join(CACHE_ROOT, year);
-	let dayFiles: string[] = [];
-	if (fs.existsSync(yearDir)) {
-		dayFiles = fs
-			.readdirSync(yearDir)
-			.filter((file) => file.startsWith("day") && file.endsWith(".ndjson"));
-	}
-	const results: Record<string, GuessEntry[]> = {};
-	for (const file of dayFiles) {
-		const day = file.replace("day", "").replace(".ndjson", "");
-		results[day] = await loadGuesses(year, day, outputDir);
-	}
-	return results;
-}
