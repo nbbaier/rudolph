@@ -11,7 +11,7 @@ const vitestPath = path.join(repoRoot, "node_modules/vitest/vitest.mjs");
 
 let workspace: string;
 
-async function scaffold(starterHelpers: boolean) {
+async function scaffold(helpers: boolean) {
 	await scaffoldProject({
 		projectName: "helpers",
 		cwd: workspace,
@@ -19,7 +19,7 @@ async function scaffold(starterHelpers: boolean) {
 		aocYear: "2025",
 		aocUserAgent: "",
 		solutionsDir: "solutions",
-		starterHelpers,
+		helpers,
 	});
 	// Stand in for `bun install`: link the dev dependencies the Project's
 	// configs and tests resolve.
@@ -66,17 +66,20 @@ test("accepted starter helpers are importable through the @/ alias", async () =>
 	writeDay(
 		"index.test.ts",
 		`import { expect, test } from "vitest";
-import { Grid } from "@/helpers/grid";
-import { neighbours } from "@/helpers/neighbours";
-import { CARDINALS, type Point } from "@/helpers/point";
-import { Queue } from "@/helpers/queue";
+import { Grid } from "@/utils/grid";
+import { getNeighbors } from "@/utils/neighbors";
+import { CARDINALS, type Point } from "@/utils/point";
+import { Queue } from "@/utils/queue";
 
 test("helpers work", () => {
 	const grid = Grid.fromInput("ab\\ncd\\n");
 	const origin: Point = { x: 0, y: 0 };
 	expect(grid.get({ x: 1, y: 1 })).toBe("d");
-	expect(grid.neighbours(origin)).toHaveLength(2);
-	expect(neighbours(origin, true)).toHaveLength(8);
+	const crlf = Grid.fromInput("ab\\r\\ncd\\r\\n\\r\\n");
+	expect([crlf.rows, crlf.cols]).toEqual([2, 2]);
+	expect(crlf.get({ x: 1, y: 0 })).toBe("b");
+	expect(grid.getNeighbors(origin)).toHaveLength(2);
+	expect(getNeighbors(origin, true)).toHaveLength(8);
 	expect(CARDINALS.u).toEqual({ dx: 0, dy: -1 });
 	const queue = new Queue([1, 2]);
 	expect(queue.dequeue()).toBe(1);
@@ -105,7 +108,7 @@ test("a day without helpers", () => {
 `,
 	);
 
-	fs.rmSync(path.join(workspace, "solutions/helpers"), {
+	fs.rmSync(path.join(workspace, "src/utils"), {
 		recursive: true,
 	});
 

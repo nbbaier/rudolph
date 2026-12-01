@@ -71,10 +71,7 @@ async function showEnvironmentDetection(ctx: InitContext): Promise<void> {
 	} else if (cwdEmpty) {
 		await info("  Project", "Starting fresh in empty directory");
 	} else {
-		await info(
-			"  Project",
-			"Non-empty directory (will prompt before overwriting)",
-		);
+		await info("  Project", "Non-empty directory (existing files are kept)");
 	}
 
 	await info("  Location", ctx.cwd);
@@ -129,7 +126,7 @@ async function handleProjectName(ctx: InitContext): Promise<void> {
 		const shouldClear = await handleConfirmPrompt(
 			{
 				message:
-					"Directory is not empty. Would you like to continue anyway? (existing files may be overwritten)",
+					"Directory is not empty. Would you like to continue anyway? (existing files are kept; package.json gets the scripts and dev dependencies rudolph needs)",
 				initialValue: false,
 			},
 			() => ctx.exit(1),
@@ -197,14 +194,15 @@ async function handleSolutionsDir(ctx: InitContext): Promise<void> {
 	ctx.solutionsPath = path.resolve(ctx.cwd, ctx.solutionsDir);
 }
 
-async function handleStarterHelpers(ctx: InitContext): Promise<void> {
-	if (ctx.starterHelpers === undefined) {
-		ctx.starterHelpers =
+async function handleHelpers(ctx: InitContext): Promise<void> {
+	if (ctx.helpers === undefined) {
+		ctx.helpers =
 			ctx.yes || ctx.quickMode
 				? true
 				: await handleConfirmPrompt(
 						{
-							message: `Copy starter helpers (point, direction, neighbours, grid, queue) into ./${ctx.solutionsDir}/helpers?`,
+							message:
+								"Copy starter helpers (point, direction, neighbors, grid, queue) into ./src/utils?",
 							initialValue: true,
 						},
 						() => ctx.exit(1),
@@ -213,8 +211,8 @@ async function handleStarterHelpers(ctx: InitContext): Promise<void> {
 
 	await info(
 		"helpers",
-		ctx.starterHelpers
-			? `Starter helpers will live in ./${ctx.solutionsDir}/helpers`
+		ctx.helpers
+			? "Starter helpers will live in ./src/utils"
 			: "Skipped starter helpers",
 	);
 }
@@ -480,7 +478,7 @@ export async function initCommand(options: InitOptions = {}): Promise<void> {
 	// Core project setup
 	await handleProjectName(ctx);
 	await handleSolutionsDir(ctx);
-	await handleStarterHelpers(ctx);
+	await handleHelpers(ctx);
 
 	// Configuration
 	await handleYear(ctx);
@@ -498,7 +496,7 @@ export async function initCommand(options: InitOptions = {}): Promise<void> {
 				aocYear: ctx.aocYear!,
 				aocUserAgent: ctx.aocUserAgent ?? "",
 				solutionsDir: ctx.solutionsDir!,
-				starterHelpers: ctx.starterHelpers,
+				helpers: ctx.helpers,
 			}),
 	});
 

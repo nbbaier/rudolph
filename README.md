@@ -23,6 +23,9 @@ Tooling for solving Advent of Code puzzles in TypeScript with Bun. The `@nbbaier
 
 ## Prerequisites
 
+> [!IMPORTANT]
+> **Rudolph requires [Bun](https://bun.sh) 1.3.3 or later.** Install Bun first. Without it, `bunx` is not found, and `npx @nbbaier/rudolph` fails with a shell error such as `env: bun: No such file or directory`, because the CLI's shebang asks for Bun. Running the CLI with Node directly (`node dist/index.mjs`) prints "rudolph requires Bun" and exits.
+
 - **[Bun](https://bun.sh) 1.3.3+**. Rudolph runs only on Bun: the CLI is a Bun script and `init` always produces a Bun Project.
 - An Advent of Code session cookie, to download inputs and submit answers (see [Configuration](#configuration)).
 
@@ -71,23 +74,23 @@ bun add -d @nbbaier/rudolph@latest
 | ------------------------- | -------------------------------------------------------------------------------------------------- |
 | `package.json`            | `setup`, `run:sample`, `run:input` scripts calling `rudolph`, and a `test` script (`vitest`)       |
 | `.env`                    | `AOC_SESSION`, `AOC_YEAR`, `OUTPUT_DIR` and `AOC_USER_AGENT` (see [Configuration](#configuration)) |
-| `tsconfig.json`           | Bun TypeScript config with an `@/*` alias for the solutions directory                              |
+| `tsconfig.json`           | Bun TypeScript config with an `@/*` alias for `src/`                                               |
 | `vitest.config.ts`        | vitest config with the same `@/` alias                                                             |
-| `<solutionsDir>/helpers/` | Optional starter helpers (see below)                                                               |
+| `src/utils/`              | Optional starter helpers (see below)                                                               |
 | `README.md`, `.gitignore` | A short Project README and the usual ignores                                                       |
 
-Dev dependencies are `@nbbaier/rudolph`, `vitest`, `typescript`, `@types/bun` and `@types/node`. `init` writes no lint or format tooling; bring your own. Existing `tsconfig.json` and `vitest.config.ts` files are left alone.
+Dev dependencies are `@nbbaier/rudolph`, `vitest`, `typescript`, `@types/bun` and `@types/node`. `init` writes no lint or format tooling; bring your own. In a directory that already has files, `init` never overwrites them: an existing `package.json` gets the missing scripts and dev dependencies merged in (your values win), and existing `.env`, `README.md`, `tsconfig.json`, `vitest.config.ts` and starter helper files are left alone.
 
 ### Starter helpers
 
-Unless you decline at the prompt (or pass `--no-helpers`), `init` copies a small set of puzzle helpers into `<solutionsDir>/helpers` (`solutions/helpers` by default):
+Unless you decline at the prompt (or pass `--no-helpers`), `init` copies a small set of puzzle helpers into `src/utils`:
 
 - `point.ts` — `Point` and `Direction` types, the cardinal and diagonal directions, `move`
-- `neighbours.ts` — the 4 or 8 neighbours of a point
+- `neighbors.ts` — `getNeighbors`, the 4 or 8 neighbors of a point
 - `grid.ts` — a rectangular `Grid` addressed by `Point`
 - `queue.ts` — a FIFO `Queue`
 
-They are plain source you own: edit them freely, import them with `@/helpers/...`, or delete them. Nothing else in the scaffold imports them, and the Package never updates them after `init`.
+They are plain source you own: edit them freely, import them with `@/utils/...`, or delete them. Solutions stay in the solutions directory. Nothing else in the scaffold imports them, and the Package never updates them after `init`.
 
 ## Day layout
 
@@ -104,7 +107,7 @@ solutions/
         └── puzzle.md         # The puzzle description (downloaded)
 ```
 
-A day that already has an `index.ts` is left alone unless you pass `--force`.
+`setup` never overwrites an existing `index.ts`, `sample.txt` or test file unless you pass `--force`; it only adds the ones that are missing. A day that already has an `index.ts` is not downloaded again.
 
 ## Commands
 
@@ -221,7 +224,7 @@ charGrid("ab\ncd\n"); // [["a", "b"], ["c", "d"]]
 ```typescript
 import { runTests } from "@nbbaier/rudolph/test";
 
-runTests();
+await runTests({});
 ```
 
 `runTests` finds the day's directory from the calling file, loads the Solution from its `index.ts` and registers one group of tests for the day. Run them with `bun run test`.
@@ -229,22 +232,22 @@ runTests();
 Give a part a **bare expected answer** to check it against the day's Sample (`sample.txt`):
 
 ```typescript
-runTests({ p1: 142, p2: 281 });
+await runTests({ p1: 142, p2: 281 });
 ```
 
-Or give a part a **list of Examples**. Each Example has an `expected` answer and either an inline `input` or the name of a `file` in the day's directory. Each part can have its own Examples, and each Example is reported as its own test:
+Or give a part a **list of Examples**. Each Example has an `output` (the expected answer) and either an inline `input` or the name of a `file` in the day's directory. Each part can have its own Examples, and each Example is reported as its own test:
 
 ```typescript
 import { runTests } from "@nbbaier/rudolph/test";
 
-runTests({
+await runTests({
 	p1: [
-		{ input: "(())", expected: 0 },
-		{ input: "))(((((", expected: 3 },
+		{ input: "(())", output: 0 },
+		{ input: "(((", output: 3 },
 	],
 	p2: [
-		{ file: "sample.txt", expected: 5 },
-		{ file: "sample-large.txt", expected: 1924 },
+		{ file: "sample.txt", output: 5 },
+		{ file: "sample2.txt", output: 117_440 },
 	],
 });
 ```
@@ -252,7 +255,7 @@ runTests({
 - An omitted part is a todo test.
 - A bare answer for a day with a missing or empty Sample fails, telling you to use Examples.
 - An expected answer for a part the Solution does not define fails.
-- Pass `dir` to override the day's directory if detection fails: `runTests({ dir: import.meta.dirname, p1: 42 })`.
+- Pass `dir` to override the day's directory if detection fails: `await runTests({ dir: import.meta.dirname, p1: 42 })`.
 
 The `Example` type is exported from `@nbbaier/rudolph/test`.
 

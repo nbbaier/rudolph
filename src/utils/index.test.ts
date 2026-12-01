@@ -146,7 +146,7 @@ describe("writeDayFiles", () => {
 		);
 		expect(fs.readFileSync(paths.sample, "utf-8")).toBe("");
 		expect(fs.readFileSync(paths.test, "utf-8")).toBe(
-			'import { runTests } from "@nbbaier/rudolph/test";\n\nrunTests();\n',
+			'import { runTests } from "@nbbaier/rudolph/test";\n\nawait runTests({});\n',
 		);
 	});
 
@@ -160,11 +160,38 @@ describe("writeDayFiles", () => {
 		expect(fs.readFileSync(paths.test, "utf-8")).toBe("my tests");
 	});
 
+	test("keeps an existing test file and Sample when the Solution is missing", async () => {
+		fs.mkdirSync(path.dirname(paths.test), { recursive: true });
+		fs.writeFileSync(paths.test, "my tests");
+		fs.writeFileSync(paths.sample, "my sample");
+
+		expect(await writeDayFiles(paths, false)).toBe(true);
+		expect(fs.readFileSync(paths.solution, "utf-8")).toContain(
+			"defineSolution",
+		);
+		expect(fs.readFileSync(paths.test, "utf-8")).toBe("my tests");
+		expect(fs.readFileSync(paths.sample, "utf-8")).toBe("my sample");
+	});
+
+	test("adds a missing test file to an existing day without touching the Solution", async () => {
+		await writeDayFiles(paths, false);
+		fs.writeFileSync(paths.solution, "my solution");
+		fs.rmSync(paths.test);
+
+		expect(await writeDayFiles(paths, false)).toBe(false);
+		expect(fs.readFileSync(paths.solution, "utf-8")).toBe("my solution");
+		expect(fs.readFileSync(paths.test, "utf-8")).toContain(
+			"await runTests({});",
+		);
+	});
+
 	test("rewrites an existing day's files when forced", async () => {
 		await writeDayFiles(paths, false);
 		fs.writeFileSync(paths.test, "my tests");
 
 		expect(await writeDayFiles(paths, true)).toBe(true);
-		expect(fs.readFileSync(paths.test, "utf-8")).toContain("runTests();");
+		expect(fs.readFileSync(paths.test, "utf-8")).toContain(
+			"await runTests({});",
+		);
 	});
 });

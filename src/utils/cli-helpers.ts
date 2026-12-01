@@ -12,9 +12,9 @@ import {
 	SolutionImportError,
 	SolutionNotFoundError,
 } from "../errors";
-import { isSolution } from "../lib/solution";
+import { isSolution, type PartNumber } from "../lib/solution";
 import { getDayPath, loadFile } from ".";
-import { fileExists } from "./runtime";
+import { fileExists } from "./fs";
 
 export const daySchema = z
 	.string()
@@ -22,7 +22,8 @@ export const daySchema = z
 	.transform((val) => val.padStart(2, "0"));
 export const yearSchema = z.string().regex(/^\d{4}$/);
 
-export type Part = "1" | "2" | "both";
+/** A part to run or submit: one of the two, or both. */
+export type Part = PartNumber | "both";
 
 export function parsePart(value: string): Part {
 	if (value === "1" || value === "2" || value === "both") {
@@ -111,11 +112,12 @@ export function withDayYearArguments(
 export function buildDayPaths(year: string, day: string, outputDir?: string) {
 	const dir = outputDir ?? getOutputDir();
 	const dayPath = getDayPath(year, day, dir);
+	const dayName = path.basename(dayPath);
 	return {
 		dayPath,
 		solution: path.resolve(dayPath, "index.ts"),
 		puzzle: path.resolve(dayPath, "puzzle.md"),
-		test: path.resolve(dayPath, `day${day}.test.ts`),
+		test: path.resolve(dayPath, `${dayName}.test.ts`),
 		sample: path.resolve(dayPath, "sample.txt"),
 		input: path.resolve(dayPath, "input.txt"),
 		scratch: path.resolve(dayPath, "scratch.ts"),

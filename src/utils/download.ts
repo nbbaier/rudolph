@@ -16,7 +16,7 @@ import {
 	MissingSessionError,
 } from "../errors";
 import { getDayPath } from ".";
-import { ensureDirectory, writeFile } from "./runtime";
+import { ensureDirectory, writeFile } from "./fs";
 
 async function fetchAoCResource(
 	year: string,

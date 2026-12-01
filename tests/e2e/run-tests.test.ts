@@ -77,10 +77,10 @@ export default defineSolution({ p1: (input: string) => input.trim().length });
 	"day12/helpers.ts": HELPERS,
 	"day12/day12.test.ts": testFile(`{
 	p1: [
-		{ input: "a\\nb", expected: 2 },
-		{ input: "a\\nb\\nc\\nd", expected: 99 },
+		{ input: "a\\nb", output: 2 },
+		{ input: "a\\nb\\nc\\nd", output: 99 },
 	],
-	p2: [{ input: "xy", expected: "XY" }],
+	p2: [{ input: "xy", output: "XY" }],
 }`),
 	// Part one against the Sample, part two against several file Examples.
 	"day13/index.ts": SOLUTION,
@@ -91,15 +91,15 @@ export default defineSolution({ p1: (input: string) => input.trim().length });
 	"day13/day13.test.ts": testFile(`{
 	p1: 3,
 	p2: [
-		{ file: "small.txt", expected: "AB" },
-		{ file: "large.txt", expected: "ABCDEF" },
+		{ file: "small.txt", output: "AB" },
+		{ file: "large.txt", output: "ABCDEF" },
 	],
 }`),
 	// A file Example naming a missing file.
 	"day14/index.ts": SOLUTION,
 	"day14/helpers.ts": HELPERS,
 	"day14/day14.test.ts": testFile(
-		`{ p1: [{ file: "missing.txt", expected: 1 }] }`,
+		`{ p1: [{ file: "missing.txt", output: 1 }] }`,
 	),
 };
 
@@ -231,21 +231,23 @@ test("an omitted part is reported as a todo test", () => {
 
 test("a bare expected answer with a missing Sample fails and points to Examples", () => {
 	const message = failureOf(resultFor("day04/day04.test.ts", "p1"));
+	expect(message).toContain("NoSampleError");
 	expect(message).toContain("no Sample");
 	expect(message).toContain("Examples");
 });
 
 test("a bare expected answer with an empty Sample fails and points to Examples", () => {
 	const message = failureOf(resultFor("day06/day06.test.ts", "p1"));
+	expect(message).toContain("NoSampleError");
 	expect(message).toContain("no Sample");
 	expect(message).toContain("Examples");
 });
 
 test("an expected answer for a part the Solution does not define fails", () => {
 	expect(resultFor("day07/day07.test.ts", "p1").status).toBe("passed");
-	expect(failureOf(resultFor("day07/day07.test.ts", "p2"))).toContain(
-		"does not define p2",
-	);
+	const message = failureOf(resultFor("day07/day07.test.ts", "p2"));
+	expect(message).toContain("PartNotDefinedError");
+	expect(message).toContain("does not define p2");
 });
 
 test("an explicit directory overrides the one found from the call stack", () => {
@@ -262,12 +264,13 @@ runTests({ p1: 3 });
 // @ts-expect-error expected answers are strings or numbers
 runTests({ p1: true });
 const examples: Example[] = [
-	{ input: "a", expected: 1 },
-	{ file: "small.txt", expected: "A" },
+	{ input: "a", output: 1 },
+	{ file: "small.txt", output: "A" },
 ];
 runTests({ p1: examples, p2: 3 });
 // @ts-expect-error an Example has inline input or a file, not both
-runTests({ p1: [{ input: "a", file: "small.txt", expected: 1 }] });
+runTests({ p1: [{ input: "a", file: "small.txt", output: 1 }] });
+const registered: Promise<void> = runTests({});
 `,
 	);
 	fs.writeFileSync(
@@ -323,12 +326,13 @@ test("a file Example naming a missing file fails and names the file", () => {
 	const message = failureOf(
 		resultTitled("day14/day14.test.ts", "p1 missing.txt"),
 	);
+	expect(message).toContain("ExampleFileNotFoundError");
 	expect(message).toContain("Example file");
 	expect(message).toContain(path.join("day14", "missing.txt"));
 });
 
 test("a default export that breaks the Solution contract fails", () => {
-	expect(failureOf(resultFor("day08/day08.test.ts", "p1"))).toContain(
-		"defineSolution",
-	);
+	const message = failureOf(resultFor("day08/day08.test.ts", "p1"));
+	expect(message).toContain("InvalidSolutionError");
+	expect(message).toContain("defineSolution");
 });

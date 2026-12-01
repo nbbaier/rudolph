@@ -4,7 +4,7 @@ Repo conventions that tooling (`tsc`, Biome) does not enforce.
 
 ## Runtime
 
-`dist/index.mjs` ships with `#!/usr/bin/env bun` and runs on Bun only (ADR 0001). Solutions are loaded with Bun's native TypeScript loader. Do not add Node fallbacks or runtime-detection branches.
+`dist/index.mjs` ships with `#!/usr/bin/env bun` and runs on Bun only (ADR 0001). Solutions are loaded with Bun's native TypeScript loader. Do not add Node fallbacks or runtime-detection branches. The one exception is `src/require-bun.ts`, imported first by the CLI entry, which exits with a clear message when the CLI is not running on Bun.
 
 ## Error handling
 

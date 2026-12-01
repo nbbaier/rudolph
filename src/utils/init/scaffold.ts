@@ -88,25 +88,69 @@ async function resolveDevDependencies(): Promise<Record<string, string>> {
 	return Object.fromEntries(resolved);
 }
 
+const PROJECT_SCRIPTS = {
+	setup: "rudolph setup",
+	"run:input": "rudolph run input",
+	"run:sample": "rudolph run sample",
+	test: "vitest",
+};
+
 function generatePackageJson(
 	name: string,
 	devDependencies: Record<string, string>,
 ) {
-	const pkg = {
+	return {
 		name: toValidName(name),
 		private: true,
 		type: "module",
 		version: "0.1.0",
-		scripts: {
-			setup: "rudolph setup",
-			"run:input": "rudolph run input",
-			"run:sample": "rudolph run sample",
-			test: "vitest",
-		},
+		scripts: PROJECT_SCRIPTS,
 		devDependencies,
 		packageManager: `bun@${Bun.version}`,
 	};
-	return `${JSON.stringify(pkg, null, 2)}\n`;
+}
+
+type PackageJson = Record<string, unknown> & {
+	scripts?: Record<string, string>;
+	dependencies?: Record<string, string>;
+	devDependencies?: Record<string, string>;
+};
+
+/**
+ * Adds the scripts and dev dependencies the Project needs to an existing
+ * package.json. Values the user already has, including a dependency listed
+ * under `dependencies`, are kept as they are.
+ */
+function mergePackageJson(
+	existing: PackageJson,
+	devDependencies: Record<string, string>,
+): PackageJson {
+	const installed = {
+		...existing.dependencies,
+		...existing.devDependencies,
+	};
+	const missingDevDependencies = Object.fromEntries(
+		Object.entries(devDependencies).filter(([name]) => !(name in installed)),
+	);
+	return {
+		...existing,
+		scripts: { ...PROJECT_SCRIPTS, ...existing.scripts },
+		devDependencies: { ...existing.devDependencies, ...missingDevDependencies },
+	};
+}
+
+async function writePackageJson(
+	filePath: string,
+	projectName: string,
+	devDependencies: Record<string, string>,
+) {
+	const pkg = fs.existsSync(filePath)
+		? mergePackageJson(
+				JSON.parse(await fs.promises.readFile(filePath, "utf-8")),
+				devDependencies,
+			)
+		: generatePackageJson(projectName, devDependencies);
+	await fs.promises.writeFile(filePath, `${JSON.stringify(pkg, null, 2)}\n`);
 }
 
 function generateReadme(projectName: string, year: string) {
@@ -127,7 +171,13 @@ My solutions for Advent of Code ${year}.
 `;
 }
 
-function generateTsconfig(solutionsDir: string) {
+/** The Project's source directory, which the `@/` alias points at. */
+const SOURCE_DIR = "src";
+
+/** Where the starter helpers go, inside the source directory. */
+const HELPERS_DIR = path.join(SOURCE_DIR, "utils");
+
+function generateTsconfig() {
 	const tsconfig = {
 		compilerOptions: {
 			lib: ["ESNext"],
@@ -142,7 +192,7 @@ function generateTsconfig(solutionsDir: string) {
 			skipLibCheck: true,
 			types: ["bun"],
 			paths: {
-				"@/*": [`./${solutionsDir}/*`],
+				"@/*": [`./${SOURCE_DIR}/*`],
 			},
 		},
 		exclude: ["node_modules", "dist"],
@@ -150,14 +200,14 @@ function generateTsconfig(solutionsDir: string) {
 	return `${JSON.stringify(tsconfig, null, 2)}\n`;
 }
 
-function generateVitestConfig(solutionsDir: string) {
+function generateVitestConfig() {
 	return `import { fileURLToPath } from "node:url";
 import { defineConfig } from "vitest/config";
 
 export default defineConfig({
 	resolve: {
 		alias: {
-			"@": fileURLToPath(new URL("./${solutionsDir}", import.meta.url)),
+			"@": fileURLToPath(new URL("./${SOURCE_DIR}", import.meta.url)),
 		},
 	},
 });
@@ -190,8 +240,8 @@ type ScaffoldContext = {
 	aocYear: string;
 	aocUserAgent: string;
 	solutionsDir: string;
-	/** Copy the starter helpers into `<solutionsDir>/helpers`. */
-	starterHelpers?: boolean;
+	/** Copy the starter helpers into `src/utils`. */
+	helpers?: boolean;
 };
 
 /**
@@ -199,7 +249,7 @@ type ScaffoldContext = {
  * directory. Walk up from this module so the lookup works both from source and
  * from the bundled CLI in `dist/`.
  */
-function findStarterHelpersDir(): string {
+function findHelperTemplatesDir(): string {
 	let dir = import.meta.dirname;
 	while (true) {
 		const candidate = path.join(dir, "templates", "starter-helpers");
@@ -212,9 +262,9 @@ function findStarterHelpersDir(): string {
 	}
 }
 
-async function copyStarterHelpers(projectDir: string, solutionsDir: string) {
-	const source = findStarterHelpersDir();
-	const target = path.join(projectDir, solutionsDir, "helpers");
+async function copyHelpers(projectDir: string) {
+	const source = findHelperTemplatesDir();
+	const target = path.join(projectDir, HELPERS_DIR);
 	await fs.promises.mkdir(target, { recursive: true });
 	for (const file of await fs.promises.readdir(source)) {
 		const content = await fs.promises.readFile(
@@ -229,7 +279,6 @@ export async function scaffoldProject(ctx: ScaffoldContext) {
 	const projectDir = ctx.cwd;
 
 	const devDependencies = await resolveDevDependencies();
-	const packageJson = generatePackageJson(ctx.projectName, devDependencies);
 
 	const envFile = generateEnvFile({
 		AOC_SESSION: ctx.aocSession,
@@ -244,23 +293,26 @@ export async function scaffoldProject(ctx: ScaffoldContext) {
 		recursive: true,
 	});
 
-	await fs.promises.writeFile(
+	// An existing directory's files are never overwritten: package.json gets
+	// what the Project needs merged in, everything else is written only if absent.
+	await writePackageJson(
 		path.resolve(projectDir, "package.json"),
-		packageJson,
+		ctx.projectName,
+		devDependencies,
 	);
-	await fs.promises.writeFile(path.resolve(projectDir, ".env"), envFile);
-	await fs.promises.writeFile(path.resolve(projectDir, "README.md"), readme);
+	await writeIfAbsent(path.resolve(projectDir, ".env"), envFile);
+	await writeIfAbsent(path.resolve(projectDir, "README.md"), readme);
 	await writeIfAbsent(
 		path.resolve(projectDir, "tsconfig.json"),
-		generateTsconfig(ctx.solutionsDir),
+		generateTsconfig(),
 	);
 	await writeIfAbsent(
 		path.resolve(projectDir, "vitest.config.ts"),
-		generateVitestConfig(ctx.solutionsDir),
+		generateVitestConfig(),
 	);
 
-	if (ctx.starterHelpers) {
-		await copyStarterHelpers(projectDir, ctx.solutionsDir);
+	if (ctx.helpers) {
+		await copyHelpers(projectDir);
 	}
 
 	await ensureGitignore(projectDir, [

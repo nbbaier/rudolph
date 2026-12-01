@@ -2,8 +2,9 @@ import fs from "node:fs";
 import fsPromises from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
+import type { PartNumber } from "../lib/solution";
 import { getDayPath } from ".";
-import { ensureDirectory } from "./runtime";
+import { ensureDirectory } from "./fs";
 
 export type SubmissionStatus =
 	| "correct"
@@ -20,7 +21,7 @@ export interface GuessEntry {
 	timestamp: string;
 	year: string;
 	day: string;
-	part: "1" | "2";
+	part: PartNumber;
 	answer: string;
 	status: SubmissionStatus;
 	message: string;

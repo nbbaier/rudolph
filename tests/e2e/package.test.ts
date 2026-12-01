@@ -34,6 +34,21 @@ test("the Package contains the CLI, built to run on Bun", () => {
 	expect(cli.startsWith("#!/usr/bin/env bun\n")).toBe(true);
 });
 
+test("the CLI says it requires Bun when run by another runtime", () => {
+	const run = spawnSync(
+		"node",
+		[path.join(repoRoot, "dist/index.mjs"), "--version"],
+		{
+			encoding: "utf8",
+			timeout: 15_000,
+		},
+	);
+	if (run.error) return; // Node is not installed here; nothing to check.
+	expect(run.status).toBe(1);
+	expect(run.stderr).toContain("rudolph requires Bun");
+	expect(run.stderr).toContain("https://bun.sh");
+});
+
 test("the Package contains both Library entries with type declarations", () => {
 	expect(packedFiles).toEqual(
 		expect.arrayContaining([
@@ -43,6 +58,23 @@ test("the Package contains both Library entries with type declarations", () => {
 			"dist/lib/test.d.mts",
 		]),
 	);
+});
+
+test("the Library entries pull in no CLI-only dependencies", () => {
+	for (const entry of ["dist/lib/index.mjs", "dist/lib/test.mjs"]) {
+		const code = fs.readFileSync(path.join(repoRoot, entry), "utf8");
+		const imports = Array.from(
+			code.matchAll(/\bfrom\s+["']([^"']+)["']/g),
+			(match) => match[1],
+		);
+		expect(
+			imports.filter((specifier) =>
+				/^(commander|zod|chalk|@clack|arg|jsdom|defuddle|unified|remark)/.test(
+					specifier ?? "",
+				),
+			),
+		).toEqual([]);
+	}
 });
 
 test("every Package export points at a packed file", () => {
@@ -63,7 +95,7 @@ test("the Package contains the starter helper templates", () => {
 	expect(packedFiles).toEqual(
 		expect.arrayContaining([
 			"templates/starter-helpers/grid.ts",
-			"templates/starter-helpers/neighbours.ts",
+			"templates/starter-helpers/neighbors.ts",
 			"templates/starter-helpers/point.ts",
 			"templates/starter-helpers/queue.ts",
 		]),

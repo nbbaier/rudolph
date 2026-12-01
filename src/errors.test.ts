@@ -1,10 +1,12 @@
 import { describe, expect, test } from "bun:test";
 import {
 	DownloadError,
+	ExampleFileNotFoundError,
 	InputNotFoundError,
 	InvalidSessionError,
 	InvalidSolutionError,
 	MissingSessionError,
+	NoSampleError,
 	PartNotDefinedError,
 	RudolphError,
 	SolutionImportError,
@@ -184,5 +186,30 @@ describe("PartNotDefinedError", () => {
 		expect(error.message).toBe(
 			"Solution at /my/solution.ts does not define p2.",
 		);
+	});
+});
+
+describe("ExampleFileNotFoundError", () => {
+	test("is a RudolphError naming the missing file", () => {
+		const error = new ExampleFileNotFoundError("/day01/small.txt");
+		expect(error).toBeInstanceOf(RudolphError);
+		expect(error.name).toBe("ExampleFileNotFoundError");
+		expect(error.message).toContain("/day01/small.txt");
+	});
+});
+
+describe("NoSampleError", () => {
+	test("points to the test file's Examples when given one", () => {
+		const error = new NoSampleError(
+			"/day01/sample.txt",
+			"/day01/day01.test.ts",
+		);
+		expect(error).toBeInstanceOf(RudolphError);
+		expect(error.message).toContain("Examples in /day01/day01.test.ts");
+	});
+
+	test("points to Examples in general without a test file", () => {
+		const error = new NoSampleError("/day01/sample.txt");
+		expect(error.message).toContain("Examples instead");
 	});
 });

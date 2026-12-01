@@ -4,7 +4,7 @@ Rudolph runs on Bun only. Run these from inside a Project, through its package s
 
 ### Project
 
--  **`bunx @nbbaier/rudolph init`** — Scaffold a Bun Project in the current directory: `package.json` (scripts calling `rudolph` directly, plus a `test` script running vitest), `.env`, `tsconfig.json` and `vitest.config.ts` with an `@/` alias for the solutions directory, and optionally the starter helpers in `<solutionsDir>/helpers`. Writes no lint or format tooling.
+-  **`bunx @nbbaier/rudolph init`** — Scaffold a Bun Project in the current directory: `package.json` (scripts calling `rudolph` directly, plus a `test` script running vitest), `.env`, `tsconfig.json` and `vitest.config.ts` with an `@/` alias for `src/`, and optionally the starter helpers in `src/utils`. Writes no lint or format tooling.
    -  `-y, --yes`: Skip prompts and use defaults
    -  `--dry-run`: Show what would be done without making changes
    -  `--solutions-dir <dir>`: Folder for daily Solutions (default: `solutions`)
@@ -14,7 +14,7 @@ Rudolph runs on Bun only. Run these from inside a Project, through its package s
 
 ### Setup & Fetching
 
--  **`rudolph setup [year] [day]`** — Write the day's Solution (`index.ts`), empty Sample (`sample.txt`) and test file (`dayNN.test.ts`), then download the input and puzzle. An existing day is left alone unless forced.
+-  **`rudolph setup [year] [day]`** — Write the day's Solution (`index.ts`), empty Sample (`sample.txt`) and test file (`dayNN.test.ts`), then download the input and puzzle. Existing files are never overwritten unless forced; a day that already has a Solution is not downloaded again.
    -  `[year]`: Year (default: `AOC_YEAR` or current)
    -  `[day]`: Day (default: today)
    -  `-f, --force`: Re-setup an existing day, overwriting its files
