@@ -22,7 +22,6 @@ describe("init integration tests", () => {
 			await scaffoldProject({
 				projectName: "aoc-2024",
 				cwd: tempDir,
-				packageManager: "npm",
 				aocSession: "test-session",
 				aocYear: "2024",
 				aocUserAgent: "test@example.com",
@@ -41,7 +40,6 @@ describe("init integration tests", () => {
 			await scaffoldProject({
 				projectName: "test-project",
 				cwd: tempDir,
-				packageManager: "npm",
 				aocSession: "",
 				aocYear: "2024",
 				aocUserAgent: "",
@@ -57,43 +55,8 @@ describe("init integration tests", () => {
 			);
 			expect(pkg.devDependencies.typescript).toMatch(/^\^\d+\.\d+\.\d+/);
 			expect(pkg.devDependencies["@types/node"]).toMatch(/^\^\d+\.\d+\.\d+/);
-			expect(pkg.devDependencies["@types/bun"]).toBeUndefined();
-			expect(pkg.packageManager).toContain("npm@");
-		});
-
-		test("works with different package managers", async () => {
-			for (const pm of ["npm", "bun", "yarn", "pnpm"]) {
-				const pmDir = path.join(tempDir, pm);
-				fs.mkdirSync(pmDir, { recursive: true });
-
-				await scaffoldProject({
-					projectName: `${pm}-project`,
-					cwd: pmDir,
-					packageManager: pm,
-					aocSession: "",
-					aocYear: "2024",
-					aocUserAgent: "",
-					solutionsDir: "solutions",
-				});
-
-				const readme = fs.readFileSync(path.join(pmDir, "README.md"), "utf-8");
-				expect(readme).toContain(`${pm} install`);
-				const pkg = JSON.parse(
-					fs.readFileSync(path.join(pmDir, "package.json"), "utf-8"),
-				);
-				expect(pkg.packageManager).toContain(`${pm}@`);
-				const executable = pm === "bun" ? "bun --bun rudolph" : "rudolph";
-				expect(pkg.scripts).toEqual({
-					setup: `${executable} setup`,
-					"run:input": `${executable} run input`,
-					"run:sample": `${executable} run sample`,
-				});
-				if (pm === "bun") {
-					expect(pkg.devDependencies["@types/bun"]).toBeDefined();
-				} else {
-					expect(pkg.devDependencies["@types/bun"]).toBeUndefined();
-				}
-			}
+			expect(pkg.devDependencies["@types/bun"]).toMatch(/^\^\d+\.\d+\.\d+/);
+			expect(pkg.packageManager).toMatch(/^bun@/);
 		});
 	});
 
@@ -167,7 +130,6 @@ describe("init integration tests", () => {
 			await scaffoldProject({
 				projectName: "existing",
 				cwd: tempDir,
-				packageManager: "npm",
 				aocSession: "",
 				aocYear: "2024",
 				aocUserAgent: "",
