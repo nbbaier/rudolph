@@ -234,6 +234,64 @@ describe("scaffoldProject", () => {
 		expect(readme).not.toMatch(/\b(npm|pnpm|yarn)\b/);
 	});
 
+	test("copies the starter helpers into the solutions directory when accepted", async () => {
+		await scaffoldProject({
+			projectName: "advent-test",
+			cwd: tempDir,
+			aocSession: "",
+			aocYear: "2024",
+			aocUserAgent: "",
+			solutionsDir: "my-solutions",
+			starterHelpers: true,
+		});
+
+		const helpersDir = path.join(tempDir, "my-solutions/helpers");
+		expect(fs.readdirSync(helpersDir).sort()).toEqual([
+			"grid.ts",
+			"neighbours.ts",
+			"point.ts",
+			"queue.ts",
+		]);
+		expect(
+			fs.readFileSync(path.join(helpersDir, "queue.ts"), "utf-8"),
+		).toContain("export class Queue");
+	});
+
+	test("writes no starter helpers when declined", async () => {
+		await scaffoldProject({
+			projectName: "advent-test",
+			cwd: tempDir,
+			aocSession: "",
+			aocYear: "2024",
+			aocUserAgent: "",
+			solutionsDir: "solutions",
+			starterHelpers: false,
+		});
+
+		expect(fs.existsSync(path.join(tempDir, "solutions/helpers"))).toBe(false);
+	});
+
+	test("leaves existing starter helpers alone when augmenting a directory", async () => {
+		const helpersDir = path.join(tempDir, "solutions/helpers");
+		fs.mkdirSync(helpersDir, { recursive: true });
+		fs.writeFileSync(path.join(helpersDir, "grid.ts"), "// mine\n");
+
+		await scaffoldProject({
+			projectName: "existing",
+			cwd: tempDir,
+			aocSession: "",
+			aocYear: "2024",
+			aocUserAgent: "",
+			solutionsDir: "solutions",
+			starterHelpers: true,
+		});
+
+		expect(fs.readFileSync(path.join(helpersDir, "grid.ts"), "utf-8")).toBe(
+			"// mine\n",
+		);
+		expect(fs.existsSync(path.join(helpersDir, "queue.ts"))).toBe(true);
+	});
+
 	test("creates .gitignore with standard entries", async () => {
 		await scaffoldProject({
 			projectName: "test-project",
