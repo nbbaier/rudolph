@@ -20,6 +20,10 @@
 		".": {
 			"types": "./dist/lib/index.d.mts",
 			"import": "./dist/lib/index.mjs"
+		},
+		"./test": {
+			"types": "./dist/lib/test.d.mts",
+			"import": "./dist/lib/test.mjs"
 		}
 	},
 	"scripts": {
@@ -61,6 +65,14 @@
 		"yaml": "^2.9.1",
 		"zod": "^4.6.7"
 	},
+	"peerDependencies": {
+		"vitest": "^5.1.2"
+	},
+	"peerDependenciesMeta": {
+		"vitest": {
+			"optional": true
+		}
+	},
 	"devDependencies": {
 		"@biomejs/biome": "2.6.9",
 		"@types/bun": "^1.4.5",
@@ -68,6 +80,7 @@
 		"@types/mdast": "^4.0.4",
 		"@types/node": "^26.6.6",
 		"tsdown": "^0.23.7",
-		"typescript": "^7.0.2"
+		"typescript": "^7.0.2",
+		"vitest": "^5.1.2"
 	}
 }
