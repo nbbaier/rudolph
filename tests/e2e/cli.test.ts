@@ -85,6 +85,14 @@ describe("CLI e2e tests", () => {
 			expect(stdout).toContain("--yes");
 			expect(stdout).toContain("--dry-run");
 		});
+
+		test("offers no package-manager option", async () => {
+			const { stdout, code } = await runCli(["init", "--help"], tempDir);
+
+			expect(code).toBe(0);
+			expect(stdout).not.toContain("--pm");
+			expect(stdout).not.toMatch(/package manager/i);
+		});
 	});
 
 	describe("rudolph setup --help", () => {

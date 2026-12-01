@@ -19,7 +19,6 @@ describe("scaffoldProject", () => {
 		await scaffoldProject({
 			projectName: "test-project",
 			cwd: tempDir,
-			packageManager: "npm",
 			aocSession: "test-session",
 			aocYear: "2024",
 			aocUserAgent: "test@example.com",
@@ -36,7 +35,6 @@ describe("scaffoldProject", () => {
 		await scaffoldProject({
 			projectName: "test-project",
 			cwd: tempDir,
-			packageManager: "npm",
 			aocSession: "",
 			aocYear: "2024",
 			aocUserAgent: "",
@@ -46,11 +44,10 @@ describe("scaffoldProject", () => {
 		expect(fs.existsSync(path.join(tempDir, "my-solutions"))).toBe(true);
 	});
 
-	test("generates correct package.json", async () => {
+	test("generates a Bun package.json whose scripts call rudolph directly", async () => {
 		await scaffoldProject({
 			projectName: "advent-test",
 			cwd: tempDir,
-			packageManager: "npm",
 			aocSession: "",
 			aocYear: "2024",
 			aocUserAgent: "",
@@ -70,8 +67,8 @@ describe("scaffoldProject", () => {
 		expect(pkg.devDependencies["@nbbaier/rudolph"]).toMatch(/^\^\d+\.\d+\.\d+/);
 		expect(pkg.devDependencies.typescript).toMatch(/^\^\d+\.\d+\.\d+/);
 		expect(pkg.devDependencies["@types/node"]).toMatch(/^\^\d+\.\d+\.\d+/);
-		expect(pkg.devDependencies["@types/bun"]).toBeUndefined();
-		expect(pkg.packageManager).toContain("npm@");
+		expect(pkg.devDependencies["@types/bun"]).toMatch(/^\^\d+\.\d+\.\d+/);
+		expect(pkg.packageManager).toMatch(/^bun@\d+\.\d+\.\d+/);
 	});
 
 	test("falls back to known versions when registry lookup fails", async () => {
@@ -82,7 +79,6 @@ describe("scaffoldProject", () => {
 			await scaffoldProject({
 				projectName: "offline-test",
 				cwd: tempDir,
-				packageManager: "bun",
 				aocSession: "",
 				aocYear: "2024",
 				aocUserAgent: "",
@@ -106,7 +102,6 @@ describe("scaffoldProject", () => {
 		await scaffoldProject({
 			projectName: "test-project",
 			cwd: tempDir,
-			packageManager: "npm",
 			aocSession: "my-session-cookie",
 			aocYear: "2023",
 			aocUserAgent: "user@test.com",
@@ -120,11 +115,10 @@ describe("scaffoldProject", () => {
 		expect(envContent).toContain("OUTPUT_DIR=./solutions");
 	});
 
-	test("generates README with project name and year", async () => {
+	test("generates a README with Bun commands only", async () => {
 		await scaffoldProject({
 			projectName: "aoc-2024",
 			cwd: tempDir,
-			packageManager: "bun",
 			aocSession: "",
 			aocYear: "2024",
 			aocUserAgent: "",
@@ -136,18 +130,15 @@ describe("scaffoldProject", () => {
 		expect(readme).toContain("Advent of Code 2024");
 		expect(readme).toContain("bun install");
 		expect(readme).toContain("bun run setup");
-		const pkg = JSON.parse(
-			fs.readFileSync(path.join(tempDir, "package.json"), "utf-8"),
-		);
-		expect(pkg.devDependencies["@types/bun"]).toBeDefined();
-		expect(pkg.packageManager).toContain("bun@");
+		expect(readme).toContain("bun run run:sample");
+		expect(readme).toContain("bun run run:input");
+		expect(readme).not.toMatch(/\b(npm|pnpm|yarn)\b/);
 	});
 
 	test("creates .gitignore with standard entries", async () => {
 		await scaffoldProject({
 			projectName: "test-project",
 			cwd: tempDir,
-			packageManager: "npm",
 			aocSession: "",
 			aocYear: "2024",
 			aocUserAgent: "",
@@ -168,7 +159,6 @@ describe("scaffoldProject", () => {
 		await scaffoldProject({
 			projectName: "test-project",
 			cwd: tempDir,
-			packageManager: "npm",
 			aocSession: "",
 			aocYear: "2024",
 			aocUserAgent: "",

@@ -34,7 +34,6 @@ describe("run sample in a scaffolded Project", () => {
 		await scaffoldProject({
 			projectName: "solutions",
 			cwd: workspace,
-			packageManager: "bun",
 			aocSession: "",
 			aocYear: "2025",
 			aocUserAgent: "",

@@ -115,7 +115,6 @@ Initialize a new Advent of Code workspace in the current directory.
 rudolph init              # Interactive setup
 rudolph init --yes        # Use defaults (skip prompts)
 rudolph init --dry-run    # Preview what would be created
-rudolph init --pm bun     # Specify package manager
 ```
 
 ### `rudolph setup [year] [day]`

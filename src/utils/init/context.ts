@@ -8,7 +8,6 @@ export interface Task {
 
 export interface InitContext {
 	cwd: string;
-	packageManager: string;
 	dryRun?: boolean;
 	yes?: boolean;
 	quickMode?: boolean;
@@ -25,24 +24,15 @@ export interface InitContext {
 	exit(code: number): never;
 }
 
-export function detectPackageManager(): string {
-	if (!process.env.npm_config_user_agent) return "npm";
-	const specifier = process.env.npm_config_user_agent.split(" ")[0];
-	const name = specifier?.substring(0, specifier?.lastIndexOf("/") ?? 0);
-	return name === "npminstall" ? "cnpm" : name || "npm";
-}
-
 export function createContext(options: {
 	yes?: boolean;
 	dryRun?: boolean;
 	install?: boolean;
 	git?: boolean;
 	solutionsDir?: string;
-	packageManager?: string;
 }): InitContext {
 	return {
 		cwd: process.cwd(),
-		packageManager: options.packageManager || detectPackageManager(),
 		dryRun: options.dryRun,
 		yes: options.yes,
 		install: options.install,
