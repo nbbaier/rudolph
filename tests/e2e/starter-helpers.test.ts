@@ -11,7 +11,7 @@ const vitestPath = path.join(repoRoot, "node_modules/vitest/vitest.mjs");
 
 let workspace: string;
 
-async function scaffold(starterHelpers: boolean) {
+async function scaffold(helpers: boolean) {
 	await scaffoldProject({
 		projectName: "helpers",
 		cwd: workspace,
@@ -19,7 +19,7 @@ async function scaffold(starterHelpers: boolean) {
 		aocYear: "2025",
 		aocUserAgent: "",
 		solutionsDir: "solutions",
-		starterHelpers,
+		helpers,
 	});
 	// Stand in for `bun install`: link the dev dependencies the Project's
 	// configs and tests resolve.

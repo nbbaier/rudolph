@@ -180,7 +180,7 @@ describe("scaffoldProject", () => {
 	});
 
 	test("copies the starter helpers into the solutions directory when accepted", async () => {
-		await scaffold({ solutionsDir: "my-solutions", starterHelpers: true });
+		await scaffold({ solutionsDir: "my-solutions", helpers: true });
 
 		const helpersDir = path.join(tempDir, "my-solutions/helpers");
 		expect(fs.readdirSync(helpersDir).sort()).toEqual([
@@ -195,7 +195,7 @@ describe("scaffoldProject", () => {
 	});
 
 	test("writes no starter helpers when declined", async () => {
-		await scaffold({ starterHelpers: false });
+		await scaffold({ helpers: false });
 
 		expect(fs.existsSync(path.join(tempDir, "solutions/helpers"))).toBe(false);
 	});
@@ -205,7 +205,7 @@ describe("scaffoldProject", () => {
 		fs.mkdirSync(helpersDir, { recursive: true });
 		fs.writeFileSync(path.join(helpersDir, "grid.ts"), "// mine\n");
 
-		await scaffold({ starterHelpers: true });
+		await scaffold({ helpers: true });
 
 		expect(fs.readFileSync(path.join(helpersDir, "grid.ts"), "utf-8")).toBe(
 			"// mine\n",

@@ -197,9 +197,9 @@ async function handleSolutionsDir(ctx: InitContext): Promise<void> {
 	ctx.solutionsPath = path.resolve(ctx.cwd, ctx.solutionsDir);
 }
 
-async function handleStarterHelpers(ctx: InitContext): Promise<void> {
-	if (ctx.starterHelpers === undefined) {
-		ctx.starterHelpers =
+async function handleHelpers(ctx: InitContext): Promise<void> {
+	if (ctx.helpers === undefined) {
+		ctx.helpers =
 			ctx.yes || ctx.quickMode
 				? true
 				: await handleConfirmPrompt(
@@ -213,7 +213,7 @@ async function handleStarterHelpers(ctx: InitContext): Promise<void> {
 
 	await info(
 		"helpers",
-		ctx.starterHelpers
+		ctx.helpers
 			? `Starter helpers will live in ./${ctx.solutionsDir}/helpers`
 			: "Skipped starter helpers",
 	);
@@ -480,7 +480,7 @@ export async function initCommand(options: InitOptions = {}): Promise<void> {
 	// Core project setup
 	await handleProjectName(ctx);
 	await handleSolutionsDir(ctx);
-	await handleStarterHelpers(ctx);
+	await handleHelpers(ctx);
 
 	// Configuration
 	await handleYear(ctx);
@@ -498,7 +498,7 @@ export async function initCommand(options: InitOptions = {}): Promise<void> {
 				aocYear: ctx.aocYear!,
 				aocUserAgent: ctx.aocUserAgent ?? "",
 				solutionsDir: ctx.solutionsDir!,
-				starterHelpers: ctx.starterHelpers,
+				helpers: ctx.helpers,
 			}),
 	});
 

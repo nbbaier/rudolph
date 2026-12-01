@@ -191,7 +191,7 @@ type ScaffoldContext = {
 	aocUserAgent: string;
 	solutionsDir: string;
 	/** Copy the starter helpers into `<solutionsDir>/helpers`. */
-	starterHelpers?: boolean;
+	helpers?: boolean;
 };
 
 /**
@@ -199,7 +199,7 @@ type ScaffoldContext = {
  * directory. Walk up from this module so the lookup works both from source and
  * from the bundled CLI in `dist/`.
  */
-function findStarterHelpersDir(): string {
+function findHelperTemplatesDir(): string {
 	let dir = import.meta.dirname;
 	while (true) {
 		const candidate = path.join(dir, "templates", "starter-helpers");
@@ -212,8 +212,8 @@ function findStarterHelpersDir(): string {
 	}
 }
 
-async function copyStarterHelpers(projectDir: string, solutionsDir: string) {
-	const source = findStarterHelpersDir();
+async function copyHelpers(projectDir: string, solutionsDir: string) {
+	const source = findHelperTemplatesDir();
 	const target = path.join(projectDir, solutionsDir, "helpers");
 	await fs.promises.mkdir(target, { recursive: true });
 	for (const file of await fs.promises.readdir(source)) {
@@ -259,8 +259,8 @@ export async function scaffoldProject(ctx: ScaffoldContext) {
 		generateVitestConfig(ctx.solutionsDir),
 	);
 
-	if (ctx.starterHelpers) {
-		await copyStarterHelpers(projectDir, ctx.solutionsDir);
+	if (ctx.helpers) {
+		await copyHelpers(projectDir, ctx.solutionsDir);
 	}
 
 	await ensureGitignore(projectDir, [

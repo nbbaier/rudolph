@@ -39,7 +39,7 @@ program
 program
 	.command("init")
 	.description(
-		"Initialize a new Advent of Code workspace in the current directory",
+		"Initialize a new Advent of Code Project in the current directory",
 	)
 	.option("-y, --yes", "Skip prompts and use defaults")
 	.option("--dry-run", "Show what would be done without making changes")

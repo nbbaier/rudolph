@@ -45,7 +45,7 @@ export const nextSteps = async ({ projectDir }: { projectDir: string }) => {
 	await sleep(200);
 	log(
 		`\n ${color.bgCyan(` ${color.black("next")} `)}  ${color.bold(
-			"Your Advent of Code workspace is ready!",
+			"Your Advent of Code Project is ready!",
 		)}`,
 	);
 
