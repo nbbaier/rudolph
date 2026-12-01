@@ -101,6 +101,21 @@ export default defineSolution({ p1: (input: string) => input.trim().length });
 	"day14/day14.test.ts": testFile(
 		`{ p1: [{ file: "missing.txt", output: 1 }] }`,
 	),
+	// A Solution whose part two calls part one through `this`.
+	"day15/index.ts": `import { defineSolution } from "@nbbaier/rudolph";
+export default defineSolution({
+	p1(input: string) {
+		return input.trim().length;
+	},
+	p2(input: string) {
+		return (this.p1?.(input) as number) * 2;
+	},
+});
+`,
+	"day15/sample.txt": "abc\n",
+	"day15/day15.test.ts": testFile(
+		`{ p1: 3, p2: [{ input: "abcd", output: 8 }] }`,
+	),
 };
 
 interface AssertionResult {
@@ -302,6 +317,15 @@ function resultTitled(file: string, title: string): AssertionResult {
 	expect(result, `no test titled "${title}" in ${file}`).toBeDefined();
 	return result as AssertionResult;
 }
+
+test("parts are called on the Solution, so `this` reaches the other part", () => {
+	expect(resultFor("day15/day15.test.ts", "p1").status).toBe("passed");
+	const p2 = report.testResults
+		.find((r) => r.name.endsWith("day15/day15.test.ts"))
+		?.assertionResults.find((a) => a.title.startsWith("p2"));
+	expect(p2?.failureMessages ?? []).toEqual([]);
+	expect(p2?.status).toBe("passed");
+});
 
 test("each inline Example is checked as its own named test", () => {
 	const file = "day12/day12.test.ts";

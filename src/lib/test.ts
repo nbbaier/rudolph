@@ -85,11 +85,13 @@ async function loadPart(
 	dir: string,
 	part: PartNumber,
 ): Promise<(input: string) => Answer> {
-	const run = (await loadSolution(dir))[`p${part}`];
+	const solution = await loadSolution(dir);
+	const run = solution[`p${part}`];
 	if (!run) {
 		throw new PartNotDefinedError(solutionPath(dir), part);
 	}
-	return run;
+	// Called on the Solution, as the CLI does, so a part can use `this`.
+	return (input) => run.call(solution, input);
 }
 
 function dayName(dir: string): string {
