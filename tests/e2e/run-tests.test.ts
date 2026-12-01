@@ -3,6 +3,8 @@ import { spawnSync } from "node:child_process";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
+import { writeDayFiles } from "../../src/utils";
+import { buildDayPaths } from "../../src/utils/cli-helpers";
 import { scaffoldProject } from "../../src/utils/init/scaffold";
 
 // runTests registers vitest tests, so it is exercised only by running vitest
@@ -130,6 +132,11 @@ beforeAll(async () => {
 		fs.mkdirSync(path.dirname(filePath), { recursive: true });
 		fs.writeFileSync(filePath, contents);
 	}
+	// A day freshly written by `setup`.
+	await writeDayFiles(
+		buildDayPaths("2025", "09", path.join(workspace, "solutions")),
+		false,
+	);
 
 	const reportPath = path.join(workspace, "report.json");
 	const run = spawnSync(
@@ -181,6 +188,11 @@ test("a wrong bare expected answer fails", () => {
 test("a day's tests are grouped under the day", () => {
 	const results = resultsFor("day01/day01.test.ts");
 	expect(results.map((r) => r.ancestorTitles)).toEqual([["day 1"], ["day 1"]]);
+});
+
+test("a freshly set-up day reports both parts as todo", () => {
+	expect(resultFor("day09/day09.test.ts", "p1").status).toBe("todo");
+	expect(resultFor("day09/day09.test.ts", "p2").status).toBe("todo");
 });
 
 test("an omitted part is reported as a todo test", () => {
