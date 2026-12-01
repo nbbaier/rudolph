@@ -1,34 +1,25 @@
-import { exec } from "./exec";
+const DEFAULT_REGISTRY = "https://registry.npmjs.org";
 
-let _registryPromise: Promise<string> | undefined;
-
-async function getRegistry(packageManager: string): Promise<string> {
-	if (_registryPromise) return _registryPromise;
-	const fallback = "https://registry.npmjs.org";
-	_registryPromise = (async () => {
-		try {
-			const stdout = await exec(packageManager, ["config", "get", "registry"]);
-			const registry = stdout?.trim()?.replace(/\/$/, "") || fallback;
-			if (!new URL(registry).host) return fallback;
-			return registry;
-		} catch {
-			return fallback;
-		}
-	})();
-	return _registryPromise;
+function getRegistry(): string {
+	const configured = process.env.npm_config_registry?.trim().replace(/\/$/, "");
+	if (!configured) return DEFAULT_REGISTRY;
+	try {
+		return new URL(configured).host ? configured : DEFAULT_REGISTRY;
+	} catch {
+		return DEFAULT_REGISTRY;
+	}
 }
 
 export const getVersion = async (
-	packageManager: string,
 	packageName: string,
 	packageTag = "latest",
 	fallback = "",
 ): Promise<string> => {
-	const registry = await getRegistry(packageManager);
 	try {
-		const response = await fetch(`${registry}/${packageName}/${packageTag}`, {
-			redirect: "follow",
-		});
+		const response = await fetch(
+			`${getRegistry()}/${packageName}/${packageTag}`,
+			{ redirect: "follow" },
+		);
 		const data = (await response.json()) as { version?: string };
 		return data.version ?? fallback;
 	} catch {

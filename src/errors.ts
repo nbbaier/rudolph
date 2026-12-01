@@ -1,3 +1,5 @@
+import type { PartNumber } from "./lib/solution";
+
 export class RudolphError extends Error {
 	constructor(message: string) {
 		super(message);
@@ -31,19 +33,26 @@ export class InvalidSessionError extends RudolphError {
 	}
 }
 
-export class RunnerNotFoundError extends RudolphError {
+export class SolutionNotFoundError extends RudolphError {
 	constructor(path: string) {
-		super(`Runner not found at ${path}. Have you run "rudolph setup"?`);
-		this.name = "RunnerNotFoundError";
+		super(`Solution not found at ${path}. Have you run "rudolph setup"?`);
+		this.name = "SolutionNotFoundError";
 	}
 }
 
-export class InvalidRunnerError extends RudolphError {
+export class InvalidSolutionError extends RudolphError {
 	constructor(path: string) {
 		super(
-			`Runner at ${path} must default-export { p1: (input) => ..., p2: (input) => ... }.`,
+			`Solution at ${path} must default-export { p1?: (input) => ..., p2?: (input) => ... }. Wrap the export in defineSolution from "@nbbaier/rudolph" to have it type-checked.`,
 		);
-		this.name = "InvalidRunnerError";
+		this.name = "InvalidSolutionError";
+	}
+}
+
+export class PartNotDefinedError extends RudolphError {
+	constructor(path: string, part: PartNumber) {
+		super(`Solution at ${path} does not define p${part}.`);
+		this.name = "PartNotDefinedError";
 	}
 }
 
@@ -56,12 +65,12 @@ export class InputNotFoundError extends RudolphError {
 	}
 }
 
-export class RunnerImportError extends RudolphError {
+export class SolutionImportError extends RudolphError {
 	constructor(path: string, cause?: Error) {
 		super(
-			`Failed to import runner at ${path}. Ensure it compiles correctly.${cause ? ` Error: ${cause.message}` : ""}`,
+			`Failed to import Solution at ${path}. Ensure it compiles correctly.${cause ? ` Error: ${cause.message}` : ""}`,
 		);
-		this.name = "RunnerImportError";
+		this.name = "SolutionImportError";
 	}
 }
 
@@ -78,5 +87,23 @@ export class NoConfiguredDayError extends RudolphError {
 			`No configured days found for ${year} in ${dir}. Pass a day explicitly or run "rudolph setup ${year} <day>".`,
 		);
 		this.name = "NoConfiguredDayError";
+	}
+}
+
+export class NoSampleError extends RudolphError {
+	constructor(samplePath: string, testPath?: string) {
+		super(
+			`This day has no Sample: ${samplePath} is missing or empty. Fill in the Sample, or test the Solution against Examples${testPath ? ` in ${testPath}` : " instead"}.`,
+		);
+		this.name = "NoSampleError";
+	}
+}
+
+export class ExampleFileNotFoundError extends RudolphError {
+	constructor(filePath: string) {
+		super(
+			`Example file not found at ${filePath}. Add the file to the day's directory, or give the Example its input inline.`,
+		);
+		this.name = "ExampleFileNotFoundError";
 	}
 }

@@ -13,6 +13,10 @@ Issues and specs for this repo live as GitHub issues. Use the `gh` CLI for all o
 
 Infer the repo from `git remote -v`; `gh` does this automatically when run inside a clone.
 
+## Closing work through pull requests
+
+Implementation work closes through PRs, not by closing issues by hand. A spec is built on one integration branch, and its draft PR is opened after the first merge into that branch. The PR body lists `Closes #<n>` for the spec and each of its tickets, so merging the PR closes them all. Mark the PR ready for review once all tickets are merged and the code review fixes are in.
+
 ## Pull requests as a triage surface
 
 **PRs as a request surface: no.** _(Set to `yes` if this repo treats external PRs as feature requests; `/triage` reads this flag.)_

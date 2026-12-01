@@ -1,7 +1,6 @@
 export { color, label } from "./colors";
 export {
 	createContext,
-	detectPackageManager,
 	type InitContext,
 	type Task,
 } from "./context";

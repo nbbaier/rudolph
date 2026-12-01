@@ -6,13 +6,15 @@ import { getOutputDir } from "../env";
 import {
 	InputNotFoundError,
 	InvalidPartError,
-	InvalidRunnerError,
+	InvalidSolutionError,
 	NoConfiguredDayError,
-	RunnerImportError,
-	RunnerNotFoundError,
+	PartNotDefinedError,
+	SolutionImportError,
+	SolutionNotFoundError,
 } from "../errors";
+import { isSolution, type PartNumber } from "../lib/solution";
 import { getDayPath, loadFile } from ".";
-import { fileExists, isBun } from "./runtime";
+import { fileExists } from "./fs";
 
 export const daySchema = z
 	.string()
@@ -20,7 +22,8 @@ export const daySchema = z
 	.transform((val) => val.padStart(2, "0"));
 export const yearSchema = z.string().regex(/^\d{4}$/);
 
-export type Part = "1" | "2" | "both";
+/** A part to run or submit: one of the two, or both. */
+export type Part = PartNumber | "both";
 
 export function parsePart(value: string): Part {
 	if (value === "1" || value === "2" || value === "both") {
@@ -35,7 +38,7 @@ export function getPuzzleDayLimit(year: string): number {
 }
 
 /**
- * Latest day (within the year's puzzle limit) that has a runner in the
+ * Latest day (within the year's puzzle limit) that has a Solution in the
  * output directory, or undefined if none are configured.
  */
 export function getLatestConfiguredDay(
@@ -45,7 +48,7 @@ export function getLatestConfiguredDay(
 	const dir = outputDir ?? getOutputDir();
 	for (let day = getPuzzleDayLimit(year); day >= 1; day--) {
 		const padded = day.toString().padStart(2, "0");
-		if (fileExists(buildDayPaths(year, padded, dir).runner)) {
+		if (fileExists(buildDayPaths(year, padded, dir).solution)) {
 			return padded;
 		}
 	}
@@ -109,21 +112,15 @@ export function withDayYearArguments(
 export function buildDayPaths(year: string, day: string, outputDir?: string) {
 	const dir = outputDir ?? getOutputDir();
 	const dayPath = getDayPath(year, day, dir);
+	const dayName = path.basename(dayPath);
 	return {
 		dayPath,
-		runner: path.resolve(dayPath, "index.ts"),
+		solution: path.resolve(dayPath, "index.ts"),
 		puzzle: path.resolve(dayPath, "puzzle.md"),
-		test: path.resolve(dayPath, `day${day}.test.ts`),
+		test: path.resolve(dayPath, `${dayName}.test.ts`),
 		sample: path.resolve(dayPath, "sample.txt"),
 		input: path.resolve(dayPath, "input.txt"),
 		scratch: path.resolve(dayPath, "scratch.ts"),
-	};
-}
-
-export interface RunnerModule {
-	default: {
-		p1: (input: string) => string | number;
-		p2: (input: string) => string | number;
 	};
 }
 
@@ -133,90 +130,72 @@ export interface RunResult {
 	elapsedMs: number;
 }
 
-function isValidRunner(mod: unknown): mod is RunnerModule {
-	if (!mod || typeof mod !== "object") return false;
-	const m = mod as Record<string, unknown>;
-	if (!m.default || typeof m.default !== "object") return false;
-	const def = m.default as Record<string, unknown>;
-	return typeof def.p1 === "function" && typeof def.p2 === "function";
-}
-
-async function importRunner(runnerPath: string): Promise<unknown> {
-	const runnerUrl = pathToFileURL(runnerPath).href;
-	if (isBun) {
-		return import(runnerUrl);
-	}
-
-	const { tsImport } = await import("tsx/esm/api");
-	const mod: unknown = await tsImport(runnerUrl, import.meta.url);
-	// tsx treats .ts files as CommonJS in workspaces without type: "module".
-	// Node's CJS namespace then wraps the transpiled default export once more.
-	if (
-		!isValidRunner(mod) &&
-		mod &&
-		typeof mod === "object" &&
-		"default" in mod &&
-		isValidRunner(mod.default)
-	) {
-		return mod.default;
-	}
-	return mod;
-}
-
-export async function executeRunner(
-	runnerPath: string,
+/**
+ * Loads the Solution at `solutionPath` and runs the requested parts against
+ * the input. With `part` "both", parts the Solution does not define are
+ * skipped; requesting a single undefined part is an error.
+ */
+export async function executeSolution(
+	solutionPath: string,
 	inputPath: string,
-	part: "1" | "2" | "both" = "both",
+	part: Part = "both",
 ): Promise<RunResult> {
-	if (!fileExists(runnerPath)) {
-		throw new RunnerNotFoundError(runnerPath);
+	if (!fileExists(solutionPath)) {
+		throw new SolutionNotFoundError(solutionPath);
 	}
 
 	if (!fileExists(inputPath)) {
 		throw new InputNotFoundError(inputPath);
 	}
 
-	let mod: unknown;
+	let mod: { default?: unknown };
 	try {
-		mod = await importRunner(runnerPath);
+		mod = await import(pathToFileURL(solutionPath).href);
 	} catch (e) {
-		throw new RunnerImportError(runnerPath, e instanceof Error ? e : undefined);
+		throw new SolutionImportError(
+			solutionPath,
+			e instanceof Error ? e : undefined,
+		);
 	}
 
-	if (!isValidRunner(mod)) {
-		throw new InvalidRunnerError(runnerPath);
+	const solution = mod.default;
+	if (!isSolution(solution)) {
+		throw new InvalidSolutionError(solutionPath);
+	}
+	if (part !== "both" && !solution[`p${part}`]) {
+		throw new PartNotDefinedError(solutionPath, part);
 	}
 
-	const runner = mod.default;
 	const input = loadFile(inputPath);
 	const start = performance.now();
 	let p1: string | number | undefined;
 	let p2: string | number | undefined;
 	if (part === "1" || part === "both") {
-		p1 = runner.p1(input);
+		p1 = solution.p1?.(input);
 	}
 	if (part === "2" || part === "both") {
-		p2 = runner.p2(input);
+		p2 = solution.p2?.(input);
 	}
 	const end = performance.now();
 	return { p1, p2, elapsedMs: end - start };
 }
 
 export async function runSolution(
-	runnerPath: string,
+	solutionPath: string,
 	inputPath: string,
 	showTiming: boolean,
-	part: "1" | "2" | "both" = "both",
+	part: Part = "both",
 ): Promise<void> {
-	const result = await executeRunner(runnerPath, inputPath, part);
-	if (part === "both") {
-		console.log({ p1: result.p1, p2: result.p2 });
-	} else if (part === "1") {
-		console.log({ p1: result.p1 });
-	} else {
-		console.log({ p2: result.p2 });
-	}
+	const { p1, p2, elapsedMs } = await executeSolution(
+		solutionPath,
+		inputPath,
+		part,
+	);
+	console.log({
+		...(p1 === undefined ? {} : { p1 }),
+		...(p2 === undefined ? {} : { p2 }),
+	});
 	if (showTiming) {
-		console.log(`\nTime: ${result.elapsedMs.toFixed(2)}ms`);
+		console.log(`\nTime: ${elapsedMs.toFixed(2)}ms`);
 	}
 }

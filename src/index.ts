@@ -1,3 +1,4 @@
+import "./require-bun";
 import { createRequire } from "node:module";
 import { Command } from "commander";
 import { answerCommand } from "./commands/answer";
@@ -39,11 +40,10 @@ program
 program
 	.command("init")
 	.description(
-		"Initialize a new Advent of Code workspace in the current directory",
+		"Initialize a new Advent of Code Project in the current directory",
 	)
 	.option("-y, --yes", "Skip prompts and use defaults")
 	.option("--dry-run", "Show what would be done without making changes")
-	.option("--pm <manager>", "Package manager to use (npm, bun, yarn, pnpm)")
 	.option(
 		"--solutions-dir <dir>",
 		"Folder for daily solutions (default: solutions)",
@@ -52,22 +52,24 @@ program
 	.option("--no-git", "Do not initialize git repository")
 	.option("--install", "Install dependencies")
 	.option("--no-install", "Do not install dependencies")
+	.option("--helpers", "Copy the starter puzzle helpers into the Project")
+	.option("--no-helpers", "Do not copy the starter puzzle helpers")
 	.action(
 		async (options: {
 			yes?: boolean;
 			dryRun?: boolean;
-			pm?: string;
 			solutionsDir?: string;
 			git?: boolean;
 			install?: boolean;
+			helpers?: boolean;
 		}) => {
 			await initCommand({
 				yes: options.yes,
 				dryRun: options.dryRun,
-				packageManager: options.pm,
 				solutionsDir: options.solutionsDir,
 				git: options.git,
 				install: options.install,
+				helpers: options.helpers,
 			});
 		},
 	);

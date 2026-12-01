@@ -29,10 +29,10 @@ import {
 export interface InitOptions {
 	yes?: boolean;
 	dryRun?: boolean;
-	packageManager?: string;
 	solutionsDir?: string;
 	git?: boolean;
 	install?: boolean;
+	helpers?: boolean;
 }
 
 async function isOnline(): Promise<boolean> {
@@ -71,13 +71,9 @@ async function showEnvironmentDetection(ctx: InitContext): Promise<void> {
 	} else if (cwdEmpty) {
 		await info("  Project", "Starting fresh in empty directory");
 	} else {
-		await info(
-			"  Project",
-			"Non-empty directory (will prompt before overwriting)",
-		);
+		await info("  Project", "Non-empty directory (existing files are kept)");
 	}
 
-	await info("  Package Manager", ctx.packageManager);
 	await info("  Location", ctx.cwd);
 	log("");
 }
@@ -109,27 +105,6 @@ async function handleQuickVsFull(ctx: InitContext): Promise<void> {
 	ctx.quickMode = choice === "quick";
 }
 
-async function handlePackageManager(ctx: InitContext): Promise<void> {
-	if (ctx.yes || ctx.quickMode) {
-		await info("pm", ctx.packageManager);
-		return;
-	}
-
-	ctx.packageManager = await handleSelectPrompt(
-		{
-			message: "Which package manager do you want to use?",
-			options: [
-				{ value: "npm", label: "npm" },
-				{ value: "bun", label: "bun" },
-				{ value: "yarn", label: "yarn" },
-				{ value: "pnpm", label: "pnpm" },
-			],
-			initialValue: ctx.packageManager,
-		},
-		() => ctx.exit(1),
-	);
-}
-
 async function handleProjectName(ctx: InitContext): Promise<void> {
 	const cwdEmpty = isEmpty(ctx.cwd);
 	const hasExistingPackage = hasPackageJson(ctx.cwd);
@@ -151,7 +126,7 @@ async function handleProjectName(ctx: InitContext): Promise<void> {
 		const shouldClear = await handleConfirmPrompt(
 			{
 				message:
-					"Directory is not empty. Would you like to continue anyway? (existing files may be overwritten)",
+					"Directory is not empty. Would you like to continue anyway? (existing files are kept; package.json gets the scripts and dev dependencies rudolph needs)",
 				initialValue: false,
 			},
 			() => ctx.exit(1),
@@ -217,6 +192,29 @@ async function handleSolutionsDir(ctx: InitContext): Promise<void> {
 		() => ctx.exit(1),
 	);
 	ctx.solutionsPath = path.resolve(ctx.cwd, ctx.solutionsDir);
+}
+
+async function handleHelpers(ctx: InitContext): Promise<void> {
+	if (ctx.helpers === undefined) {
+		ctx.helpers =
+			ctx.yes || ctx.quickMode
+				? true
+				: await handleConfirmPrompt(
+						{
+							message:
+								"Copy starter helpers (point, direction, neighbors, grid, queue) into ./src/utils?",
+							initialValue: true,
+						},
+						() => ctx.exit(1),
+					);
+	}
+
+	await info(
+		"helpers",
+		ctx.helpers
+			? "Starter helpers will live in ./src/utils"
+			: "Skipped starter helpers",
+	);
 }
 
 async function handleYear(ctx: InitContext): Promise<void> {
@@ -352,38 +350,26 @@ async function handleDependencies(ctx: InitContext): Promise<void> {
 	} else if (shouldInstall) {
 		ctx.tasks.push({
 			pending: "Dependencies",
-			start: `Dependencies installing with ${ctx.packageManager}...`,
+			start: "Dependencies installing with bun...",
 			end: "Dependencies installed",
 			onError: (e) => {
 				error("error", String(e));
 				error(
 					"error",
 					`Dependencies failed to install, please run ${color.bold(
-						`${ctx.packageManager} install`,
+						"bun install",
 					)} to install them manually after setup.`,
 				);
 			},
-			while: () => installDeps(ctx.packageManager, ctx.cwd),
+			while: () => installDeps(ctx.cwd),
 		});
 	} else {
-		await info(
-			"Skipped",
-			`Run ${color.bold(`${ctx.packageManager} install`)} when you're ready`,
-		);
+		await info("Skipped", `Run ${color.bold("bun install")} when you're ready`);
 	}
 }
 
-async function installDeps(
-	packageManager: string,
-	cwd: string,
-): Promise<string> {
-	if (packageManager === "yarn") {
-		const yarnLock = path.join(cwd, "yarn.lock");
-		if (!fs.existsSync(yarnLock)) {
-			await fs.promises.writeFile(yarnLock, "", { encoding: "utf-8" });
-		}
-	}
-	return exec(packageManager, ["install"], { cwd, timeout: 90_000 });
+async function installDeps(cwd: string): Promise<string> {
+	return exec("bun", ["install"], { cwd, timeout: 90_000 });
 }
 
 async function handleGit(ctx: InitContext): Promise<void> {
@@ -444,15 +430,6 @@ async function handleGit(ctx: InitContext): Promise<void> {
 async function showNextSteps(ctx: InitContext): Promise<void> {
 	const projectDir = ".";
 
-	const commandMap: { [key: string]: string } = {
-		npm: "npm run",
-		bun: "bun run",
-		yarn: "yarn",
-		pnpm: "pnpm",
-	};
-
-	const pmPrefix = commandMap[ctx.packageManager] || "npm run";
-
 	// Show additional setup hints based on what was configured
 	log("");
 	if (!ctx.aocSession || ctx.aocSession === "FILL_ME_IN") {
@@ -473,7 +450,7 @@ async function showNextSteps(ctx: InitContext): Promise<void> {
 		);
 	}
 
-	await nextSteps({ projectDir, pmPrefix });
+	await nextSteps({ projectDir });
 }
 
 export async function initCommand(options: InitOptions = {}): Promise<void> {
@@ -482,10 +459,10 @@ export async function initCommand(options: InitOptions = {}): Promise<void> {
 	const ctx = createContext({
 		yes: options.yes,
 		dryRun: options.dryRun,
-		packageManager: options.packageManager,
 		solutionsDir: options.solutionsDir,
 		install: options.install,
 		git: options.git,
+		helpers: options.helpers,
 	});
 
 	await verifyNetwork(ctx);
@@ -501,15 +478,11 @@ export async function initCommand(options: InitOptions = {}): Promise<void> {
 	// Core project setup
 	await handleProjectName(ctx);
 	await handleSolutionsDir(ctx);
+	await handleHelpers(ctx);
 
 	// Configuration
 	await handleYear(ctx);
 	await handleAoCAuth(ctx);
-
-	// Optional advanced setup (only in full mode)
-	if (!ctx.quickMode) {
-		await handlePackageManager(ctx);
-	}
 
 	ctx.tasks.push({
 		pending: "Scaffold Project",
@@ -523,7 +496,7 @@ export async function initCommand(options: InitOptions = {}): Promise<void> {
 				aocYear: ctx.aocYear!,
 				aocUserAgent: ctx.aocUserAgent ?? "",
 				solutionsDir: ctx.solutionsDir!,
-				packageManager: ctx.packageManager,
+				helpers: ctx.helpers,
 			}),
 	});
 

@@ -40,18 +40,12 @@ export const bannerAbort = () =>
 		`\n${label("rudolph", color.bgRed, color.whiteBright)}  🎄 No Rudolph to guide the sleigh!`,
 	);
 
-export const nextSteps = async ({
-	projectDir,
-	pmPrefix,
-}: {
-	projectDir: string;
-	pmPrefix: string;
-}) => {
+export const nextSteps = async ({ projectDir }: { projectDir: string }) => {
 	const prefix = " ".repeat(3);
 	await sleep(200);
 	log(
 		`\n ${color.bgCyan(` ${color.black("next")} `)}  ${color.bold(
-			"Your Advent of Code workspace is ready!",
+			"Your Advent of Code Project is ready!",
 		)}`,
 	);
 
@@ -66,15 +60,15 @@ export const nextSteps = async ({
 
 	await sleep(100);
 	log(`\n${prefix}Setup a day (defaults to today):`);
-	log(`${prefix}${color.cyan(`${pmPrefix} setup`)}`);
+	log(`${prefix}${color.cyan(`bun run setup`)}`);
 
 	await sleep(100);
 	log(`\n${prefix}Run your solutions:`);
 	log(
-		`${prefix}${color.cyan(`${pmPrefix} run:input`)}   ${color.dim("# Run on real input")}`,
+		`${prefix}${color.cyan(`bun run run:input`)}   ${color.dim("# Run on real input")}`,
 	);
 	log(
-		`${prefix}${color.cyan(`${pmPrefix} run:sample`)}  ${color.dim("# Run on sample input")}`,
+		`${prefix}${color.cyan(`bun run run:sample`)}  ${color.dim("# Run on sample input")}`,
 	);
 
 	await sleep(100);

@@ -1,5 +1,11 @@
+import { PartNotDefinedError } from "../errors";
+import type { PartNumber } from "../lib/solution";
 import { recordSubmission, submitAnswer } from "../utils/answer";
-import { buildDayPaths, executeRunner } from "../utils/cli-helpers";
+import {
+	buildDayPaths,
+	executeSolution,
+	type Part,
+} from "../utils/cli-helpers";
 import type { GuessEntry } from "../utils/guesses";
 import { loadGuesses } from "../utils/guesses";
 import { refreshCommand } from "./refresh";
@@ -13,7 +19,7 @@ function normalizeAnswer(value: unknown): string {
 
 function findDuplicate(
 	guesses: GuessEntry[],
-	part: "1" | "2",
+	part: PartNumber,
 	answer: string,
 ): GuessEntry | undefined {
 	return guesses
@@ -22,7 +28,7 @@ function findDuplicate(
 		.find((g) => g.part === part && g.answer === answer);
 }
 
-function getBounds(guesses: GuessEntry[], part: "1" | "2") {
+function getBounds(guesses: GuessEntry[], part: PartNumber) {
 	const lows = guesses.filter((g) => g.part === part && g.status === "too_low");
 	const highs = guesses.filter(
 		(g) => g.part === part && g.status === "too_high",
@@ -41,7 +47,7 @@ function getBounds(guesses: GuessEntry[], part: "1" | "2") {
 async function handlePart(
 	year: string,
 	day: string,
-	part: "1" | "2",
+	part: PartNumber,
 	answer: string,
 	guesses: GuessEntry[],
 	outputDir?: string,
@@ -92,28 +98,33 @@ async function handlePart(
 export async function answerCommand(
 	year: string,
 	day: string,
-	part: "1" | "2" | "both" = "1",
+	part: Part = "1",
 	outputDir?: string,
 	refreshAfter = true,
 ): Promise<void> {
 	const paths = buildDayPaths(year, day, outputDir);
 	const guesses = await loadGuesses(year, day, outputDir);
-	const result = await executeRunner(paths.runner, paths.input, part);
-	if (part === "1" || part === "both") {
-		const answer1 = normalizeAnswer(result.p1);
+	const parts: PartNumber[] = part === "both" ? ["1", "2"] : [part];
+	const result = await executeSolution(paths.solution, paths.input, part);
+	// Submit nothing unless the Solution defines every requested part.
+	// (executeSolution already rejects a single undefined part; with "both" it
+	// skips undefined parts instead.)
+	for (const p of parts) {
+		if (result[`p${p}`] === undefined) {
+			throw new PartNotDefinedError(paths.solution, p);
+		}
+	}
+	for (const p of parts) {
+		const answer = normalizeAnswer(result[`p${p}`]);
 		const entry = await handlePart(
 			year,
 			day,
-			"1",
-			answer1,
+			p,
+			answer,
 			guesses,
 			outputDir,
 			refreshAfter,
 		);
 		guesses.push(entry);
-	}
-	if (part === "2" || part === "both") {
-		const answer2 = normalizeAnswer(result.p2);
-		await handlePart(year, day, "2", answer2, guesses, outputDir, false);
 	}
 }

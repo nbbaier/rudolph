@@ -21,7 +21,7 @@ Single-context repo (this repo):
 └── src/
 ```
 
-`GLOSSARY.md` and `docs/adr/` do not exist yet; they are created lazily.
+Both exist: `GLOSSARY.md` defines the domain vocabulary (Package, CLI, Library, Project, Solution, Example, Sample), and `docs/adr/` holds the architectural decisions (starting with ADR 0001, one Bun-only package installed per project). Add to them as new terms or decisions get resolved.
 
 ## Use the glossary's vocabulary
 

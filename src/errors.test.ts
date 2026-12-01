@@ -1,13 +1,16 @@
 import { describe, expect, test } from "bun:test";
 import {
 	DownloadError,
+	ExampleFileNotFoundError,
 	InputNotFoundError,
-	InvalidRunnerError,
 	InvalidSessionError,
+	InvalidSolutionError,
 	MissingSessionError,
+	NoSampleError,
+	PartNotDefinedError,
 	RudolphError,
-	RunnerImportError,
-	RunnerNotFoundError,
+	SolutionImportError,
+	SolutionNotFoundError,
 } from "./errors";
 
 describe("RudolphError", () => {
@@ -86,38 +89,39 @@ describe("InvalidSessionError", () => {
 	});
 });
 
-describe("RunnerNotFoundError", () => {
+describe("SolutionNotFoundError", () => {
 	test("extends RudolphError", () => {
-		const error = new RunnerNotFoundError("/path/to/runner");
+		const error = new SolutionNotFoundError("/path/to/solution");
 		expect(error).toBeInstanceOf(RudolphError);
 	});
 
 	test("has correct name", () => {
-		const error = new RunnerNotFoundError("/path/to/runner");
-		expect(error.name).toBe("RunnerNotFoundError");
+		const error = new SolutionNotFoundError("/path/to/solution");
+		expect(error.name).toBe("SolutionNotFoundError");
 	});
 
 	test("includes path and setup hint", () => {
-		const error = new RunnerNotFoundError("/my/runner.ts");
-		expect(error.message).toContain("/my/runner.ts");
+		const error = new SolutionNotFoundError("/my/solution.ts");
+		expect(error.message).toContain("/my/solution.ts");
 		expect(error.message).toContain("rudolph setup");
 	});
 });
 
-describe("InvalidRunnerError", () => {
+describe("InvalidSolutionError", () => {
 	test("extends RudolphError", () => {
-		const error = new InvalidRunnerError("/path/to/runner");
+		const error = new InvalidSolutionError("/path/to/solution");
 		expect(error).toBeInstanceOf(RudolphError);
 	});
 
 	test("has correct name", () => {
-		const error = new InvalidRunnerError("/path/to/runner");
-		expect(error.name).toBe("InvalidRunnerError");
+		const error = new InvalidSolutionError("/path/to/solution");
+		expect(error.name).toBe("InvalidSolutionError");
 	});
 
 	test("includes path and expected export format", () => {
-		const error = new InvalidRunnerError("/my/runner.ts");
-		expect(error.message).toContain("/my/runner.ts");
+		const error = new InvalidSolutionError("/my/solution.ts");
+		expect(error.message).toContain("Solution at /my/solution.ts");
+		expect(error.message).toContain("defineSolution");
 		expect(error.message).toContain("p1");
 		expect(error.message).toContain("p2");
 	});
@@ -141,30 +145,71 @@ describe("InputNotFoundError", () => {
 	});
 });
 
-describe("RunnerImportError", () => {
+describe("SolutionImportError", () => {
 	test("extends RudolphError", () => {
-		const error = new RunnerImportError("/path/to/runner");
+		const error = new SolutionImportError("/path/to/solution");
 		expect(error).toBeInstanceOf(RudolphError);
 	});
 
 	test("has correct name", () => {
-		const error = new RunnerImportError("/path/to/runner");
-		expect(error.name).toBe("RunnerImportError");
+		const error = new SolutionImportError("/path/to/solution");
+		expect(error.name).toBe("SolutionImportError");
 	});
 
 	test("includes path", () => {
-		const error = new RunnerImportError("/my/runner.ts");
-		expect(error.message).toContain("/my/runner.ts");
+		const error = new SolutionImportError("/my/solution.ts");
+		expect(error.message).toContain("/my/solution.ts");
 	});
 
 	test("includes cause error message when provided", () => {
 		const cause = new Error("syntax error");
-		const error = new RunnerImportError("/my/runner.ts", cause);
+		const error = new SolutionImportError("/my/solution.ts", cause);
 		expect(error.message).toContain("syntax error");
 	});
 
 	test("works without cause", () => {
-		const error = new RunnerImportError("/my/runner.ts");
+		const error = new SolutionImportError("/my/solution.ts");
 		expect(error.message).toContain("Failed to import");
+	});
+});
+
+describe("PartNotDefinedError", () => {
+	test("extends RudolphError", () => {
+		expect(new PartNotDefinedError("/my/solution.ts", "2")).toBeInstanceOf(
+			RudolphError,
+		);
+	});
+
+	test("names the Solution and the missing part", () => {
+		const error = new PartNotDefinedError("/my/solution.ts", "2");
+		expect(error.name).toBe("PartNotDefinedError");
+		expect(error.message).toBe(
+			"Solution at /my/solution.ts does not define p2.",
+		);
+	});
+});
+
+describe("ExampleFileNotFoundError", () => {
+	test("is a RudolphError naming the missing file", () => {
+		const error = new ExampleFileNotFoundError("/day01/small.txt");
+		expect(error).toBeInstanceOf(RudolphError);
+		expect(error.name).toBe("ExampleFileNotFoundError");
+		expect(error.message).toContain("/day01/small.txt");
+	});
+});
+
+describe("NoSampleError", () => {
+	test("points to the test file's Examples when given one", () => {
+		const error = new NoSampleError(
+			"/day01/sample.txt",
+			"/day01/day01.test.ts",
+		);
+		expect(error).toBeInstanceOf(RudolphError);
+		expect(error.message).toContain("Examples in /day01/day01.test.ts");
+	});
+
+	test("points to Examples in general without a test file", () => {
+		const error = new NoSampleError("/day01/sample.txt");
+		expect(error.message).toContain("Examples instead");
 	});
 });
