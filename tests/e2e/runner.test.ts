@@ -67,6 +67,63 @@ test("a generated Bun project's sample script runs the local CLI with Bun", asyn
 	}
 });
 
+test("a generated Project's test script runs vitest with the @/ alias", async () => {
+	const workspace = fs.mkdtempSync(path.join(os.tmpdir(), "rudolph-vitest-"));
+	try {
+		await scaffoldProject({
+			projectName: "test-ready",
+			cwd: workspace,
+			aocSession: "",
+			aocYear: "2025",
+			aocUserAgent: "",
+			solutionsDir: "solutions",
+		});
+		// Stand in for `bun install`: reuse this repository's vitest, TypeScript and Bun types.
+		fs.symlinkSync(
+			path.join(repoRoot, "node_modules"),
+			path.join(workspace, "node_modules"),
+		);
+		const libDir = path.join(workspace, "solutions/lib");
+		fs.mkdirSync(libDir, { recursive: true });
+		fs.writeFileSync(
+			path.join(libDir, "double.ts"),
+			"export const double = (n: number): number => n * 2;\n",
+		);
+		const dayPath = path.join(workspace, "solutions/2025/day01");
+		fs.mkdirSync(dayPath, { recursive: true });
+		fs.writeFileSync(
+			path.join(dayPath, "index.test.ts"),
+			`import { expect, test } from "vitest";
+import { double } from "@/lib/double";
+
+test("doubles through the alias", () => {
+	expect(double(21)).toBe(42);
+});
+`,
+		);
+
+		const tests = spawnSync("bun", ["run", "test"], {
+			cwd: workspace,
+			env: { ...process.env, CI: "1", FORCE_COLOR: "0" },
+			encoding: "utf8",
+			timeout: 60_000,
+		});
+		expect(tests.error).toBeUndefined();
+		expect(tests.status, tests.stderr + tests.stdout).toBe(0);
+		expect(tests.stdout).toContain("1 passed");
+
+		const typecheck = spawnSync(
+			path.join(repoRoot, "node_modules/.bin/tsc"),
+			["--noEmit", "-p", workspace],
+			{ cwd: workspace, encoding: "utf8", timeout: 60_000 },
+		);
+		expect(typecheck.error).toBeUndefined();
+		expect(typecheck.status, typecheck.stdout + typecheck.stderr).toBe(0);
+	} finally {
+		fs.rmSync(workspace, { recursive: true, force: true });
+	}
+}, 120_000);
+
 test("the built CLI runs a Solution under Bun when executed directly", () => {
 	const workspace = fs.mkdtempSync(path.join(os.tmpdir(), "rudolph-shebang-"));
 	try {

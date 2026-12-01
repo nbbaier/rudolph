@@ -71,6 +71,104 @@ describe("scaffoldProject", () => {
 		expect(pkg.packageManager).toMatch(/^bun@\d+\.\d+\.\d+/);
 	});
 
+	test("makes the Project test-ready with vitest", async () => {
+		await scaffoldProject({
+			projectName: "advent-test",
+			cwd: tempDir,
+			aocSession: "",
+			aocYear: "2024",
+			aocUserAgent: "",
+			solutionsDir: "solutions",
+		});
+
+		const pkg = JSON.parse(
+			fs.readFileSync(path.join(tempDir, "package.json"), "utf-8"),
+		);
+		expect(pkg.devDependencies.vitest).toMatch(/^\^\d+\.\d+\.\d+/);
+		expect(pkg.scripts.test).toBe("vitest");
+	});
+
+	test("writes a TypeScript config aliasing @/ to the solutions directory", async () => {
+		await scaffoldProject({
+			projectName: "advent-test",
+			cwd: tempDir,
+			aocSession: "",
+			aocYear: "2024",
+			aocUserAgent: "",
+			solutionsDir: "my-solutions",
+		});
+
+		const tsconfig = JSON.parse(
+			fs.readFileSync(path.join(tempDir, "tsconfig.json"), "utf-8"),
+		);
+		expect(tsconfig.compilerOptions.paths).toEqual({
+			"@/*": ["./my-solutions/*"],
+		});
+	});
+
+	test("writes a vitest config aliasing @/ to the solutions directory", async () => {
+		await scaffoldProject({
+			projectName: "advent-test",
+			cwd: tempDir,
+			aocSession: "",
+			aocYear: "2024",
+			aocUserAgent: "",
+			solutionsDir: "my-solutions",
+		});
+
+		const config = fs.readFileSync(
+			path.join(tempDir, "vitest.config.ts"),
+			"utf-8",
+		);
+		expect(config).toContain('from "vitest/config"');
+		expect(config).toContain('"@": fileURLToPath(new URL("./my-solutions"');
+	});
+
+	test("does not overwrite existing config files when augmenting a directory", async () => {
+		fs.writeFileSync(path.join(tempDir, "tsconfig.json"), "{}\n");
+		fs.writeFileSync(path.join(tempDir, "vitest.config.ts"), "// mine\n");
+
+		await scaffoldProject({
+			projectName: "existing",
+			cwd: tempDir,
+			aocSession: "",
+			aocYear: "2024",
+			aocUserAgent: "",
+			solutionsDir: "solutions",
+		});
+
+		expect(fs.readFileSync(path.join(tempDir, "tsconfig.json"), "utf-8")).toBe(
+			"{}\n",
+		);
+		expect(
+			fs.readFileSync(path.join(tempDir, "vitest.config.ts"), "utf-8"),
+		).toBe("// mine\n");
+	});
+
+	test("writes no linter or formatter config", async () => {
+		await scaffoldProject({
+			projectName: "advent-test",
+			cwd: tempDir,
+			aocSession: "",
+			aocYear: "2024",
+			aocUserAgent: "",
+			solutionsDir: "solutions",
+		});
+
+		const files = fs.readdirSync(tempDir);
+		expect(
+			files.filter((f) => /biome|eslint|prettier|oxlint|editorconfig/i.test(f)),
+		).toEqual([]);
+		const pkg = JSON.parse(
+			fs.readFileSync(path.join(tempDir, "package.json"), "utf-8"),
+		);
+		expect(
+			Object.keys(pkg.devDependencies).filter((d) =>
+				/biome|eslint|prettier|oxlint/.test(d),
+			),
+		).toEqual([]);
+	});
+
 	test("falls back to known versions when registry lookup fails", async () => {
 		const originalFetch = globalThis.fetch;
 		globalThis.fetch = (() =>
@@ -132,6 +230,7 @@ describe("scaffoldProject", () => {
 		expect(readme).toContain("bun run setup");
 		expect(readme).toContain("bun run run:sample");
 		expect(readme).toContain("bun run run:input");
+		expect(readme).toContain("bun run test");
 		expect(readme).not.toMatch(/\b(npm|pnpm|yarn)\b/);
 	});
 
