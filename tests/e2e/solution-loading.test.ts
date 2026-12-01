@@ -33,7 +33,6 @@ test("a generated Bun project's sample script runs the local CLI with Bun", asyn
 		await scaffoldProject({
 			projectName: "bun-solutions",
 			cwd: workspace,
-			packageManager: "bun",
 			aocSession: "",
 			aocYear: "2025",
 			aocUserAgent: "",

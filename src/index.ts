@@ -43,7 +43,6 @@ program
 	)
 	.option("-y, --yes", "Skip prompts and use defaults")
 	.option("--dry-run", "Show what would be done without making changes")
-	.option("--pm <manager>", "Package manager to use (npm, bun, yarn, pnpm)")
 	.option(
 		"--solutions-dir <dir>",
 		"Folder for daily solutions (default: solutions)",
@@ -56,7 +55,6 @@ program
 		async (options: {
 			yes?: boolean;
 			dryRun?: boolean;
-			pm?: string;
 			solutionsDir?: string;
 			git?: boolean;
 			install?: boolean;
@@ -64,7 +62,6 @@ program
 			await initCommand({
 				yes: options.yes,
 				dryRun: options.dryRun,
-				packageManager: options.pm,
 				solutionsDir: options.solutionsDir,
 				git: options.git,
 				install: options.install,

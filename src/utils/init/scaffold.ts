@@ -27,7 +27,6 @@ export async function scaffold(
 		| "tasks"
 		| "exit"
 		| "solutionsDir"
-		| "packageManager"
 	>,
 ) {
 	const { projectName, cwd, aocSession, aocYear, aocUserAgent, solutionsDir } =
@@ -49,7 +48,6 @@ export async function scaffold(
 				aocYear,
 				aocUserAgent: aocUserAgent ?? "",
 				solutionsDir,
-				packageManager: ctx.packageManager,
 			}),
 	});
 }
@@ -70,27 +68,14 @@ function generateEnvFile(config: {
 	return `${lines.join("\n")}\n`;
 }
 
-function packageManagerSpec(pm: string): string {
-	const agent = process.env.npm_config_user_agent ?? "";
-	const match = agent.match(new RegExp(`${pm}/([\\d\\.]+)`));
-	const version = match?.[1] ?? "latest";
-	return `${pm}@${version}`;
-}
-
-async function resolveDevDependencies(
-	packageManager: string,
-): Promise<Record<string, string>> {
-	const packages: Array<keyof typeof DEV_DEP_FALLBACKS> = [
-		"@nbbaier/rudolph",
-		"typescript",
-		"@types/node",
-		...(packageManager === "bun" ? (["@types/bun"] as const) : []),
-	];
+async function resolveDevDependencies(): Promise<Record<string, string>> {
+	const packages = Object.keys(DEV_DEP_FALLBACKS) as Array<
+		keyof typeof DEV_DEP_FALLBACKS
+	>;
 
 	const resolved = await Promise.all(
 		packages.map(async (pkgName) => {
 			const version = await getVersion(
-				packageManager,
 				pkgName,
 				"latest",
 				DEV_DEP_FALLBACKS[pkgName],
@@ -105,39 +90,37 @@ async function resolveDevDependencies(
 function generatePackageJson(
 	name: string,
 	devDependencies: Record<string, string>,
-	pm: string,
 ) {
-	const rudolph = pm === "bun" ? "bun --bun rudolph" : "rudolph";
 	const pkg = {
 		name: toValidName(name),
 		private: true,
 		type: "module",
 		version: "0.1.0",
 		scripts: {
-			setup: `${rudolph} setup`,
-			"run:input": `${rudolph} run input`,
-			"run:sample": `${rudolph} run sample`,
+			setup: "rudolph setup",
+			"run:input": "rudolph run input",
+			"run:sample": "rudolph run sample",
 		},
 		devDependencies,
-		packageManager: packageManagerSpec(pm),
+		packageManager: `bun@${Bun.version}`,
 	};
 	return `${JSON.stringify(pkg, null, 2)}\n`;
 }
 
-function generateReadme(projectName: string, year: string, pm: string) {
+function generateReadme(projectName: string, year: string) {
 	return `# ${projectName}
 
 My solutions for Advent of Code ${year}.
 
 ## Setup
 
-\`${pm} install\`
+\`bun install\`
 
 ## Usage
 
-- \`${pm} run setup\` to prepare a day (defaults to today)
-- \`${pm} run run:sample\` to run solutions on the sample input
-- \`${pm} run run:input\` to run solutions on the real input
+- \`bun run setup\` to prepare a day (defaults to today)
+- \`bun run run:sample\` to run solutions on the sample input
+- \`bun run run:input\` to run solutions on the real input
 `;
 }
 
@@ -158,7 +141,6 @@ async function ensureGitignore(cwd: string, entries: string[]): Promise<void> {
 type ScaffoldContext = {
 	projectName: string;
 	cwd: string;
-	packageManager: string;
 	aocSession: string;
 	aocYear: string;
 	aocUserAgent: string;
@@ -168,12 +150,8 @@ type ScaffoldContext = {
 export async function scaffoldProject(ctx: ScaffoldContext) {
 	const projectDir = ctx.cwd;
 
-	const devDependencies = await resolveDevDependencies(ctx.packageManager);
-	const packageJson = generatePackageJson(
-		ctx.projectName,
-		devDependencies,
-		ctx.packageManager,
-	);
+	const devDependencies = await resolveDevDependencies();
+	const packageJson = generatePackageJson(ctx.projectName, devDependencies);
 
 	const envFile = generateEnvFile({
 		AOC_SESSION: ctx.aocSession,
@@ -182,11 +160,7 @@ export async function scaffoldProject(ctx: ScaffoldContext) {
 		AOC_USER_AGENT: ctx.aocUserAgent,
 	});
 
-	const readme = generateReadme(
-		ctx.projectName,
-		ctx.aocYear,
-		ctx.packageManager,
-	);
+	const readme = generateReadme(ctx.projectName, ctx.aocYear);
 
 	await fs.promises.mkdir(path.join(projectDir, ctx.solutionsDir), {
 		recursive: true,
