@@ -89,10 +89,19 @@ export class NoConfiguredDayError extends RudolphError {
 }
 
 export class NoSampleError extends RudolphError {
-	constructor(samplePath: string, testPath: string) {
+	constructor(samplePath: string, testPath?: string) {
 		super(
-			`This day has no Sample: ${samplePath} is missing or empty. Fill in the Sample, or test the Solution against Examples in ${testPath}.`,
+			`This day has no Sample: ${samplePath} is missing or empty. Fill in the Sample, or test the Solution against Examples${testPath ? ` in ${testPath}` : " instead"}.`,
 		);
 		this.name = "NoSampleError";
+	}
+}
+
+export class ExampleFileNotFoundError extends RudolphError {
+	constructor(filePath: string) {
+		super(
+			`Example file not found at ${filePath}. Add the file to the day's directory, or give the Example its input inline.`,
+		);
+		this.name = "ExampleFileNotFoundError";
 	}
 }

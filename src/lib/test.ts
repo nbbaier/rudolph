@@ -2,6 +2,12 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, test, vi } from "vitest";
+import {
+	ExampleFileNotFoundError,
+	InvalidSolutionError,
+	PartNotDefinedError,
+} from "../errors";
+import { readSample } from "./sample";
 import { isSolution, type Solution } from "./solution";
 
 /** An expected answer for one part, as a Solution part returns it. */
@@ -60,14 +66,16 @@ export async function runTests(options: RunTestsOptions = {}): Promise<void> {
 						const input =
 							example.file === undefined
 								? example.input
-								: readExampleFile(dir, part, example.file);
+								: readExampleFile(dir, example.file);
 						expect(run(input)).toEqual(example.output);
 					});
 				}
 			} else {
 				test(part, async () => {
 					const run = await loadPart(dir, part);
-					expect(run(readSample(dir, part))).toEqual(expectation);
+					expect(run(readSample(path.join(dir, "sample.txt")))).toEqual(
+						expectation,
+					);
 				});
 			}
 		}
@@ -80,9 +88,7 @@ async function loadPart(
 ): Promise<(input: string) => Answer> {
 	const run = (await loadSolution(dir))[part];
 	if (!run) {
-		throw new Error(
-			`The Solution in ${dir} does not define ${part}, but an expected answer was given for it.`,
-		);
+		throw new PartNotDefinedError(solutionPath(dir), part === "p1" ? "1" : "2");
 	}
 	return run;
 }
@@ -92,43 +98,26 @@ function dayName(dir: string): string {
 	return day ? `day ${Number(day)}` : path.basename(dir);
 }
 
-function readSample(dir: string, part: PartName): string {
-	const samplePath = path.join(dir, "sample.txt");
-	let sample = "";
-	try {
-		sample = fs.readFileSync(samplePath, "utf8");
-	} catch {
-		// A missing Sample is reported below, like an empty one.
-	}
-	if (sample.trim().length === 0) {
-		throw new Error(
-			`An expected answer was given for ${part}, but this day has no Sample: ${samplePath} is missing or empty. Fill in the Sample, or give ${part} a list of Examples instead.`,
-		);
-	}
-	return sample;
-}
-
-function readExampleFile(dir: string, part: PartName, file: string): string {
+function readExampleFile(dir: string, file: string): string {
 	const filePath = path.join(dir, file);
 	try {
 		return fs.readFileSync(filePath, "utf8");
 	} catch {
-		throw new Error(
-			`An Example file for ${part} could not be read: ${filePath} is missing. Add the file to the day's directory, or give the Example its input inline.`,
-		);
+		throw new ExampleFileNotFoundError(filePath);
 	}
 }
 
+function solutionPath(dir: string): string {
+	return path.join(dir, "index.ts");
+}
+
 async function loadSolution(dir: string): Promise<Solution> {
-	const solutionPath = path.join(dir, "index.ts");
 	// Import through vitest's module runner rather than natively: the Library
 	// usually sits in node_modules, where vitest leaves it to Node, and Node
 	// alone cannot resolve a Solution's extensionless or `@/` imports.
-	const mod = await vi.importActual<{ default?: unknown }>(solutionPath);
+	const mod = await vi.importActual<{ default?: unknown }>(solutionPath(dir));
 	if (!isSolution(mod.default)) {
-		throw new Error(
-			`The Solution at ${solutionPath} must default-export { p1?: (input) => ..., p2?: (input) => ... }. Wrap the export in defineSolution from "@nbbaier/rudolph".`,
-		);
+		throw new InvalidSolutionError(solutionPath(dir));
 	}
 	return mod.default;
 }

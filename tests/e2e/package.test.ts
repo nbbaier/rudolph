@@ -45,6 +45,19 @@ test("the Package contains both Library entries with type declarations", () => {
 	);
 });
 
+test("the Library entries pull in no CLI-only dependencies", () => {
+	for (const entry of ["dist/lib/index.mjs", "dist/lib/test.mjs"]) {
+		const code = fs.readFileSync(path.join(repoRoot, entry), "utf8");
+		const imports = Array.from(
+			code.matchAll(/\bfrom\s+["']([^"']+)["']/g),
+			(match) => match[1],
+		);
+		expect(
+			imports.filter((specifier) => /^(commander|zod|chalk|@clack|arg|jsdom|defuddle|unified|remark)/.test(specifier ?? "")),
+		).toEqual([]);
+	}
+});
+
 test("every Package export points at a packed file", () => {
 	const pkg = JSON.parse(
 		fs.readFileSync(path.join(repoRoot, "package.json"), "utf8"),
