@@ -12,7 +12,7 @@ import {
 	SolutionImportError,
 	SolutionNotFoundError,
 } from "../errors";
-import { isSolution } from "../lib/solution";
+import { isSolution, type PartNumber } from "../lib/solution";
 import { getDayPath, loadFile } from ".";
 import { fileExists } from "./fs";
 
@@ -22,7 +22,8 @@ export const daySchema = z
 	.transform((val) => val.padStart(2, "0"));
 export const yearSchema = z.string().regex(/^\d{4}$/);
 
-export type Part = "1" | "2" | "both";
+/** A part to run or submit: one of the two, or both. */
+export type Part = PartNumber | "both";
 
 export function parsePart(value: string): Part {
 	if (value === "1" || value === "2" || value === "both") {

@@ -8,12 +8,10 @@ import {
 	PartNotDefinedError,
 } from "../errors";
 import { readSample } from "./sample";
-import { isSolution, type Solution } from "./solution";
+import { isSolution, type PartNumber, type Solution } from "./solution";
 
 /** An expected answer for one part, as a Solution part returns it. */
 type Answer = string | number;
-
-type PartName = "p1" | "p2";
 
 /**
  * One puzzle input paired with its expected answer for one part. The input is
@@ -51,7 +49,8 @@ export interface RunTestsOptions {
 export async function runTests(options: RunTestsOptions = {}): Promise<void> {
 	const dir = path.resolve(options.dir ?? callerDirectory());
 	describe(dayName(dir), () => {
-		for (const part of ["p1", "p2"] as const) {
+		for (const number of ["1", "2"] as const) {
+			const part = `p${number}` as const;
 			const expectation = options[part];
 			if (expectation === undefined) {
 				test.todo(part);
@@ -62,7 +61,7 @@ export async function runTests(options: RunTestsOptions = {}): Promise<void> {
 							? `${part} example ${index + 1}`
 							: `${part} ${example.file}`;
 					test(name, async () => {
-						const run = await loadPart(dir, part);
+						const run = await loadPart(dir, number);
 						const input =
 							example.file === undefined
 								? example.input
@@ -72,7 +71,7 @@ export async function runTests(options: RunTestsOptions = {}): Promise<void> {
 				}
 			} else {
 				test(part, async () => {
-					const run = await loadPart(dir, part);
+					const run = await loadPart(dir, number);
 					expect(run(readSample(path.join(dir, "sample.txt")))).toEqual(
 						expectation,
 					);
@@ -84,11 +83,11 @@ export async function runTests(options: RunTestsOptions = {}): Promise<void> {
 
 async function loadPart(
 	dir: string,
-	part: PartName,
+	part: PartNumber,
 ): Promise<(input: string) => Answer> {
-	const run = (await loadSolution(dir))[part];
+	const run = (await loadSolution(dir))[`p${part}`];
 	if (!run) {
-		throw new PartNotDefinedError(solutionPath(dir), part === "p1" ? "1" : "2");
+		throw new PartNotDefinedError(solutionPath(dir), part);
 	}
 	return run;
 }

@@ -1,3 +1,6 @@
+/** Which of a puzzle's two parts: its Solution exposes part `n` as `p${n}`. */
+export type PartNumber = "1" | "2";
+
 /** One part of a Solution: takes the puzzle input and returns its answer. */
 type Part = (input: string) => string | number;
 

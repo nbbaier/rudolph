@@ -1,3 +1,5 @@
+import type { PartNumber } from "./lib/solution";
+
 export class RudolphError extends Error {
 	constructor(message: string) {
 		super(message);
@@ -48,7 +50,7 @@ export class InvalidSolutionError extends RudolphError {
 }
 
 export class PartNotDefinedError extends RudolphError {
-	constructor(path: string, part: "1" | "2") {
+	constructor(path: string, part: PartNumber) {
 		super(`Solution at ${path} does not define p${part}.`);
 		this.name = "PartNotDefinedError";
 	}

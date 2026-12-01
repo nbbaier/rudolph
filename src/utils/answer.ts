@@ -1,5 +1,6 @@
 import { getAoCHeaders, getSession } from "../env";
 import { InvalidSessionError, MissingSessionError } from "../errors";
+import type { PartNumber } from "../lib/solution";
 import { type GuessEntry, recordGuess, type SubmissionStatus } from "./guesses";
 
 export interface SubmissionResult {
@@ -54,7 +55,7 @@ function parseStatus(text: string): SubmissionResult {
 export async function submitAnswer(
 	year: string,
 	day: string,
-	part: "1" | "2",
+	part: PartNumber,
 	answer: string,
 ): Promise<SubmissionResult> {
 	const session = getSession();
