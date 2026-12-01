@@ -7,6 +7,21 @@ import { scaffoldProject } from "./scaffold";
 describe("scaffoldProject", () => {
 	let tempDir: string;
 
+	/** Scaffolds a Project into the temp directory, with defaults for every option. */
+	function scaffold(
+		overrides: Partial<Parameters<typeof scaffoldProject>[0]> = {},
+	) {
+		return scaffoldProject({
+			projectName: "test-project",
+			cwd: tempDir,
+			aocSession: "",
+			aocYear: "2024",
+			aocUserAgent: "",
+			solutionsDir: "solutions",
+			...overrides,
+		});
+	}
+
 	beforeEach(() => {
 		tempDir = fs.mkdtempSync(path.join(os.tmpdir(), "rudolph-scaffold-"));
 	});
@@ -16,13 +31,9 @@ describe("scaffoldProject", () => {
 	});
 
 	test("creates project files in cwd", async () => {
-		await scaffoldProject({
-			projectName: "test-project",
-			cwd: tempDir,
+		await scaffold({
 			aocSession: "test-session",
-			aocYear: "2024",
 			aocUserAgent: "test@example.com",
-			solutionsDir: "solutions",
 		});
 
 		expect(fs.existsSync(path.join(tempDir, "package.json"))).toBe(true);
@@ -32,27 +43,13 @@ describe("scaffoldProject", () => {
 	});
 
 	test("creates solutions directory", async () => {
-		await scaffoldProject({
-			projectName: "test-project",
-			cwd: tempDir,
-			aocSession: "",
-			aocYear: "2024",
-			aocUserAgent: "",
-			solutionsDir: "my-solutions",
-		});
+		await scaffold({ solutionsDir: "my-solutions" });
 
 		expect(fs.existsSync(path.join(tempDir, "my-solutions"))).toBe(true);
 	});
 
 	test("generates a Bun package.json whose scripts call rudolph directly", async () => {
-		await scaffoldProject({
-			projectName: "advent-test",
-			cwd: tempDir,
-			aocSession: "",
-			aocYear: "2024",
-			aocUserAgent: "",
-			solutionsDir: "solutions",
-		});
+		await scaffold({ projectName: "advent-test" });
 
 		const pkg = JSON.parse(
 			fs.readFileSync(path.join(tempDir, "package.json"), "utf-8"),
@@ -72,14 +69,7 @@ describe("scaffoldProject", () => {
 	});
 
 	test("makes the Project test-ready with vitest", async () => {
-		await scaffoldProject({
-			projectName: "advent-test",
-			cwd: tempDir,
-			aocSession: "",
-			aocYear: "2024",
-			aocUserAgent: "",
-			solutionsDir: "solutions",
-		});
+		await scaffold();
 
 		const pkg = JSON.parse(
 			fs.readFileSync(path.join(tempDir, "package.json"), "utf-8"),
@@ -89,14 +79,7 @@ describe("scaffoldProject", () => {
 	});
 
 	test("writes a TypeScript config aliasing @/ to the solutions directory", async () => {
-		await scaffoldProject({
-			projectName: "advent-test",
-			cwd: tempDir,
-			aocSession: "",
-			aocYear: "2024",
-			aocUserAgent: "",
-			solutionsDir: "my-solutions",
-		});
+		await scaffold({ solutionsDir: "my-solutions" });
 
 		const tsconfig = JSON.parse(
 			fs.readFileSync(path.join(tempDir, "tsconfig.json"), "utf-8"),
@@ -107,14 +90,7 @@ describe("scaffoldProject", () => {
 	});
 
 	test("writes a vitest config aliasing @/ to the solutions directory", async () => {
-		await scaffoldProject({
-			projectName: "advent-test",
-			cwd: tempDir,
-			aocSession: "",
-			aocYear: "2024",
-			aocUserAgent: "",
-			solutionsDir: "my-solutions",
-		});
+		await scaffold({ solutionsDir: "my-solutions" });
 
 		const config = fs.readFileSync(
 			path.join(tempDir, "vitest.config.ts"),
@@ -128,14 +104,7 @@ describe("scaffoldProject", () => {
 		fs.writeFileSync(path.join(tempDir, "tsconfig.json"), "{}\n");
 		fs.writeFileSync(path.join(tempDir, "vitest.config.ts"), "// mine\n");
 
-		await scaffoldProject({
-			projectName: "existing",
-			cwd: tempDir,
-			aocSession: "",
-			aocYear: "2024",
-			aocUserAgent: "",
-			solutionsDir: "solutions",
-		});
+		await scaffold();
 
 		expect(fs.readFileSync(path.join(tempDir, "tsconfig.json"), "utf-8")).toBe(
 			"{}\n",
@@ -146,14 +115,7 @@ describe("scaffoldProject", () => {
 	});
 
 	test("writes no linter or formatter config", async () => {
-		await scaffoldProject({
-			projectName: "advent-test",
-			cwd: tempDir,
-			aocSession: "",
-			aocYear: "2024",
-			aocUserAgent: "",
-			solutionsDir: "solutions",
-		});
+		await scaffold();
 
 		const files = fs.readdirSync(tempDir);
 		expect(
@@ -174,14 +136,7 @@ describe("scaffoldProject", () => {
 		globalThis.fetch = (() =>
 			Promise.reject(new Error("offline"))) as unknown as typeof fetch;
 		try {
-			await scaffoldProject({
-				projectName: "offline-test",
-				cwd: tempDir,
-				aocSession: "",
-				aocYear: "2024",
-				aocUserAgent: "",
-				solutionsDir: "solutions",
-			});
+			await scaffold();
 		} finally {
 			globalThis.fetch = originalFetch;
 		}
@@ -197,13 +152,10 @@ describe("scaffoldProject", () => {
 	});
 
 	test("generates .env with correct values", async () => {
-		await scaffoldProject({
-			projectName: "test-project",
-			cwd: tempDir,
+		await scaffold({
 			aocSession: "my-session-cookie",
 			aocYear: "2023",
 			aocUserAgent: "user@test.com",
-			solutionsDir: "solutions",
 		});
 
 		const envContent = fs.readFileSync(path.join(tempDir, ".env"), "utf-8");
@@ -214,14 +166,7 @@ describe("scaffoldProject", () => {
 	});
 
 	test("generates a README with Bun commands only", async () => {
-		await scaffoldProject({
-			projectName: "aoc-2024",
-			cwd: tempDir,
-			aocSession: "",
-			aocYear: "2024",
-			aocUserAgent: "",
-			solutionsDir: "solutions",
-		});
+		await scaffold({ projectName: "aoc-2024" });
 
 		const readme = fs.readFileSync(path.join(tempDir, "README.md"), "utf-8");
 		expect(readme).toContain("# aoc-2024");
@@ -235,15 +180,7 @@ describe("scaffoldProject", () => {
 	});
 
 	test("copies the starter helpers into the solutions directory when accepted", async () => {
-		await scaffoldProject({
-			projectName: "advent-test",
-			cwd: tempDir,
-			aocSession: "",
-			aocYear: "2024",
-			aocUserAgent: "",
-			solutionsDir: "my-solutions",
-			starterHelpers: true,
-		});
+		await scaffold({ solutionsDir: "my-solutions", starterHelpers: true });
 
 		const helpersDir = path.join(tempDir, "my-solutions/helpers");
 		expect(fs.readdirSync(helpersDir).sort()).toEqual([
@@ -258,15 +195,7 @@ describe("scaffoldProject", () => {
 	});
 
 	test("writes no starter helpers when declined", async () => {
-		await scaffoldProject({
-			projectName: "advent-test",
-			cwd: tempDir,
-			aocSession: "",
-			aocYear: "2024",
-			aocUserAgent: "",
-			solutionsDir: "solutions",
-			starterHelpers: false,
-		});
+		await scaffold({ starterHelpers: false });
 
 		expect(fs.existsSync(path.join(tempDir, "solutions/helpers"))).toBe(false);
 	});
@@ -276,15 +205,7 @@ describe("scaffoldProject", () => {
 		fs.mkdirSync(helpersDir, { recursive: true });
 		fs.writeFileSync(path.join(helpersDir, "grid.ts"), "// mine\n");
 
-		await scaffoldProject({
-			projectName: "existing",
-			cwd: tempDir,
-			aocSession: "",
-			aocYear: "2024",
-			aocUserAgent: "",
-			solutionsDir: "solutions",
-			starterHelpers: true,
-		});
+		await scaffold({ starterHelpers: true });
 
 		expect(fs.readFileSync(path.join(helpersDir, "grid.ts"), "utf-8")).toBe(
 			"// mine\n",
@@ -293,14 +214,7 @@ describe("scaffoldProject", () => {
 	});
 
 	test("creates .gitignore with standard entries", async () => {
-		await scaffoldProject({
-			projectName: "test-project",
-			cwd: tempDir,
-			aocSession: "",
-			aocYear: "2024",
-			aocUserAgent: "",
-			solutionsDir: "solutions",
-		});
+		await scaffold();
 
 		const gitignore = fs.readFileSync(
 			path.join(tempDir, ".gitignore"),
@@ -313,14 +227,7 @@ describe("scaffoldProject", () => {
 	test("appends to existing .gitignore", async () => {
 		fs.writeFileSync(path.join(tempDir, ".gitignore"), "existing-entry\n");
 
-		await scaffoldProject({
-			projectName: "test-project",
-			cwd: tempDir,
-			aocSession: "",
-			aocYear: "2024",
-			aocUserAgent: "",
-			solutionsDir: "solutions",
-		});
+		await scaffold();
 
 		const gitignore = fs.readFileSync(
 			path.join(tempDir, ".gitignore"),
