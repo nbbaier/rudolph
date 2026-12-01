@@ -212,13 +212,13 @@ Each day's solution should export a default object with `p1` and `p2` functions:
 
 ```typescript
 function part1(input: string): number | string {
-   // Your solution for part 1
-   return 0;
+	// Your solution for part 1
+	return 0;
 }
 
 function part2(input: string): number | string {
-   // Your solution for part 2
-   return 0;
+	// Your solution for part 2
+	return 0;
 }
 
 export default { p1: part1, p2: part2 };

@@ -10,6 +10,10 @@ import {
 	exec,
 	getFriendlyName,
 	getGitEmail,
+	handleConfirmPrompt,
+	handlePasswordPrompt,
+	handleSelectPrompt,
+	handleTextPrompt,
 	hasPackageJson,
 	type InitContext,
 	info,
@@ -19,10 +23,6 @@ import {
 	runTasks,
 	scaffoldProject,
 	toValidName,
-	handleTextPrompt,
-	handleSelectPrompt,
-	handleConfirmPrompt,
-	handlePasswordPrompt,
 	validators,
 } from "../utils/init";
 
@@ -71,7 +71,10 @@ async function showEnvironmentDetection(ctx: InitContext): Promise<void> {
 	} else if (cwdEmpty) {
 		await info("  Project", "Starting fresh in empty directory");
 	} else {
-		await info("  Project", "Non-empty directory (will prompt before overwriting)");
+		await info(
+			"  Project",
+			"Non-empty directory (will prompt before overwriting)",
+		);
 	}
 
 	await info("  Package Manager", ctx.packageManager);
@@ -208,8 +211,7 @@ async function handleSolutionsDir(ctx: InitContext): Promise<void> {
 		{
 			message: "Folder for your daily solutions:",
 			placeholder: defaultDir,
-			validator: (value) =>
-				validators.directoryName(value, ctx.cwd),
+			validator: (value) => validators.directoryName(value, ctx.cwd),
 		},
 		defaultDir,
 		() => ctx.exit(1),
@@ -256,8 +258,10 @@ async function handleAoCAuth(ctx: InitContext): Promise<void> {
 	await info("Advent of Code Setup", "");
 
 	// Check if already configured in .env
-	const hasExistingSession = process.env.AOC_SESSION && process.env.AOC_SESSION !== "FILL_ME_IN";
-	const hasExistingEmail = process.env.AOC_USER_AGENT && process.env.AOC_USER_AGENT !== "FILL_ME_IN";
+	const hasExistingSession =
+		process.env.AOC_SESSION && process.env.AOC_SESSION !== "FILL_ME_IN";
+	const hasExistingEmail =
+		process.env.AOC_USER_AGENT && process.env.AOC_USER_AGENT !== "FILL_ME_IN";
 
 	if (hasExistingSession) {
 		await info("  Session", "Already configured in .env");
@@ -322,7 +326,8 @@ async function handleAoCAuth(ctx: InitContext): Promise<void> {
 
 async function handleDependencies(ctx: InitContext): Promise<void> {
 	// Determine if we should install
-	let shouldInstall: boolean | symbol = ctx.install ?? (ctx.yes || ctx.quickMode) ?? false;
+	let shouldInstall: boolean | symbol =
+		ctx.install ?? (ctx.yes || ctx.quickMode) ?? false;
 
 	// If not explicitly set via CLI or --yes, prompt
 	if (shouldInstall === false && !ctx.yes && !ctx.quickMode) {
@@ -388,7 +393,8 @@ async function handleGit(ctx: InitContext): Promise<void> {
 	}
 
 	// Determine if we should initialize git
-	let shouldInit: boolean | symbol = ctx.git ?? (ctx.yes || ctx.quickMode) ?? false;
+	let shouldInit: boolean | symbol =
+		ctx.git ?? (ctx.yes || ctx.quickMode) ?? false;
 
 	// If not explicitly set via CLI or --yes, prompt
 	if (shouldInit === false && !ctx.yes && !ctx.quickMode) {
@@ -431,10 +437,7 @@ async function handleGit(ctx: InitContext): Promise<void> {
 			},
 		});
 	} else {
-		await info(
-			"Skipped",
-			`Run ${color.bold("git init")} later if you'd like`,
-		);
+		await info("Skipped", `Run ${color.bold("git init")} later if you'd like`);
 	}
 }
 
