@@ -76,7 +76,7 @@ bun add -d @nbbaier/rudolph@latest
 | `src/utils/`              | Optional starter helpers (see below)                                                               |
 | `README.md`, `.gitignore` | A short Project README and the usual ignores                                                       |
 
-Dev dependencies are `@nbbaier/rudolph`, `vitest`, `typescript`, `@types/bun` and `@types/node`. `init` writes no lint or format tooling; bring your own. Existing `tsconfig.json` and `vitest.config.ts` files are left alone.
+Dev dependencies are `@nbbaier/rudolph`, `vitest`, `typescript`, `@types/bun` and `@types/node`. `init` writes no lint or format tooling; bring your own. In a directory that already has files, `init` never overwrites them: an existing `package.json` gets the missing scripts and dev dependencies merged in (your values win), and existing `.env`, `README.md`, `tsconfig.json`, `vitest.config.ts` and starter helper files are left alone.
 
 ### Starter helpers
 

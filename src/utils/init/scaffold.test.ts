@@ -112,6 +112,52 @@ describe("scaffoldProject", () => {
 		).toBe("// mine\n");
 	});
 
+	test("does not overwrite an existing .env or README.md", async () => {
+		fs.writeFileSync(path.join(tempDir, ".env"), "AOC_SESSION=mine\n");
+		fs.writeFileSync(path.join(tempDir, "README.md"), "# Mine\n");
+
+		await scaffold({ aocSession: "theirs" });
+
+		expect(fs.readFileSync(path.join(tempDir, ".env"), "utf-8")).toBe(
+			"AOC_SESSION=mine\n",
+		);
+		expect(fs.readFileSync(path.join(tempDir, "README.md"), "utf-8")).toBe(
+			"# Mine\n",
+		);
+	});
+
+	test("merges what the Project needs into an existing package.json without clobbering it", async () => {
+		fs.writeFileSync(
+			path.join(tempDir, "package.json"),
+			JSON.stringify({
+				name: "my-aoc",
+				version: "3.0.0",
+				scripts: { test: "bun test", lint: "biome check" },
+				dependencies: { lodash: "^4.0.0" },
+				devDependencies: { typescript: "5.0.0" },
+			}),
+		);
+
+		await scaffold({ projectName: "ignored" });
+
+		const pkg = JSON.parse(
+			fs.readFileSync(path.join(tempDir, "package.json"), "utf-8"),
+		);
+		expect(pkg.name).toBe("my-aoc");
+		expect(pkg.version).toBe("3.0.0");
+		expect(pkg.scripts).toEqual({
+			test: "bun test",
+			lint: "biome check",
+			setup: "rudolph setup",
+			"run:input": "rudolph run input",
+			"run:sample": "rudolph run sample",
+		});
+		expect(pkg.dependencies).toEqual({ lodash: "^4.0.0" });
+		expect(pkg.devDependencies.typescript).toBe("5.0.0");
+		expect(pkg.devDependencies["@nbbaier/rudolph"]).toMatch(/^\^\d+\.\d+\.\d+/);
+		expect(pkg.devDependencies.vitest).toMatch(/^\^\d+\.\d+\.\d+/);
+	});
+
 	test("writes no linter or formatter config", async () => {
 		await scaffold();
 

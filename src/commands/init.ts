@@ -71,10 +71,7 @@ async function showEnvironmentDetection(ctx: InitContext): Promise<void> {
 	} else if (cwdEmpty) {
 		await info("  Project", "Starting fresh in empty directory");
 	} else {
-		await info(
-			"  Project",
-			"Non-empty directory (will prompt before overwriting)",
-		);
+		await info("  Project", "Non-empty directory (existing files are kept)");
 	}
 
 	await info("  Location", ctx.cwd);
@@ -129,7 +126,7 @@ async function handleProjectName(ctx: InitContext): Promise<void> {
 		const shouldClear = await handleConfirmPrompt(
 			{
 				message:
-					"Directory is not empty. Would you like to continue anyway? (existing files may be overwritten)",
+					"Directory is not empty. Would you like to continue anyway? (existing files are kept; package.json gets the scripts and dev dependencies rudolph needs)",
 				initialValue: false,
 			},
 			() => ctx.exit(1),

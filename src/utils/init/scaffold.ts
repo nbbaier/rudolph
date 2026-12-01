@@ -88,25 +88,69 @@ async function resolveDevDependencies(): Promise<Record<string, string>> {
 	return Object.fromEntries(resolved);
 }
 
+const PROJECT_SCRIPTS = {
+	setup: "rudolph setup",
+	"run:input": "rudolph run input",
+	"run:sample": "rudolph run sample",
+	test: "vitest",
+};
+
 function generatePackageJson(
 	name: string,
 	devDependencies: Record<string, string>,
 ) {
-	const pkg = {
+	return {
 		name: toValidName(name),
 		private: true,
 		type: "module",
 		version: "0.1.0",
-		scripts: {
-			setup: "rudolph setup",
-			"run:input": "rudolph run input",
-			"run:sample": "rudolph run sample",
-			test: "vitest",
-		},
+		scripts: PROJECT_SCRIPTS,
 		devDependencies,
 		packageManager: `bun@${Bun.version}`,
 	};
-	return `${JSON.stringify(pkg, null, 2)}\n`;
+}
+
+type PackageJson = Record<string, unknown> & {
+	scripts?: Record<string, string>;
+	dependencies?: Record<string, string>;
+	devDependencies?: Record<string, string>;
+};
+
+/**
+ * Adds the scripts and dev dependencies the Project needs to an existing
+ * package.json. Values the user already has, including a dependency listed
+ * under `dependencies`, are kept as they are.
+ */
+function mergePackageJson(
+	existing: PackageJson,
+	devDependencies: Record<string, string>,
+): PackageJson {
+	const installed = {
+		...existing.dependencies,
+		...existing.devDependencies,
+	};
+	const missingDevDependencies = Object.fromEntries(
+		Object.entries(devDependencies).filter(([name]) => !(name in installed)),
+	);
+	return {
+		...existing,
+		scripts: { ...PROJECT_SCRIPTS, ...existing.scripts },
+		devDependencies: { ...existing.devDependencies, ...missingDevDependencies },
+	};
+}
+
+async function writePackageJson(
+	filePath: string,
+	projectName: string,
+	devDependencies: Record<string, string>,
+) {
+	const pkg = fs.existsSync(filePath)
+		? mergePackageJson(
+				JSON.parse(await fs.promises.readFile(filePath, "utf-8")),
+				devDependencies,
+			)
+		: generatePackageJson(projectName, devDependencies);
+	await fs.promises.writeFile(filePath, `${JSON.stringify(pkg, null, 2)}\n`);
 }
 
 function generateReadme(projectName: string, year: string) {
@@ -235,7 +279,6 @@ export async function scaffoldProject(ctx: ScaffoldContext) {
 	const projectDir = ctx.cwd;
 
 	const devDependencies = await resolveDevDependencies();
-	const packageJson = generatePackageJson(ctx.projectName, devDependencies);
 
 	const envFile = generateEnvFile({
 		AOC_SESSION: ctx.aocSession,
@@ -250,12 +293,15 @@ export async function scaffoldProject(ctx: ScaffoldContext) {
 		recursive: true,
 	});
 
-	await fs.promises.writeFile(
+	// An existing directory's files are never overwritten: package.json gets
+	// what the Project needs merged in, everything else is written only if absent.
+	await writePackageJson(
 		path.resolve(projectDir, "package.json"),
-		packageJson,
+		ctx.projectName,
+		devDependencies,
 	);
-	await fs.promises.writeFile(path.resolve(projectDir, ".env"), envFile);
-	await fs.promises.writeFile(path.resolve(projectDir, "README.md"), readme);
+	await writeIfAbsent(path.resolve(projectDir, ".env"), envFile);
+	await writeIfAbsent(path.resolve(projectDir, "README.md"), readme);
 	await writeIfAbsent(
 		path.resolve(projectDir, "tsconfig.json"),
 		generateTsconfig(),
