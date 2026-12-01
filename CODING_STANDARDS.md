@@ -2,12 +2,9 @@
 
 Repo conventions that tooling (`tsc`, Biome) does not enforce.
 
-## Dual-runtime compatibility (Node and Bun)
+## Runtime
 
-`dist/index.mjs` ships with `#!/usr/bin/env node` and runs under both Node and Bun.
-
-- Use `node:*` built-in modules in `src/` (e.g., `node:fs`, `node:path`).
-- Guard any Bun-specific code path behind `isBun` from `src/utils/runtime.ts`. `tsconfig.json` includes `"types": ["bun"]`, so `tsc` accepts unguarded `Bun.*` calls that fail at runtime under Node.
+`dist/index.mjs` ships with `#!/usr/bin/env bun` and runs on Bun only (ADR 0001). Solutions are loaded with Bun's native TypeScript loader. Do not add Node fallbacks or runtime-detection branches.
 
 ## Error handling
 
