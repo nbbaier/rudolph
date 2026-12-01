@@ -1,34 +1,37 @@
 ---
+
 name: Rudolph Single Package Migration
 overview: Consolidate the monorepo into a single `@nbbaier/rudolph` package by merging `create-rudolph` functionality into a new `rudolph init` command, with comprehensive test coverage.
 todos:
-  - id: restructure
-    content: Move packages/rudolph to root and merge package.json dependencies
-    status: completed
-  - id: config
-    content: Update tsconfig, biome.json, and build config for single package
-    status: completed
-  - id: init-command
-    content: Create src/commands/init.ts with full scaffolding logic
-    status: completed
-  - id: init-utils
-    content: Port init utilities (prompts, tasks, validation) to src/utils/init/
-    status: completed
-  - id: wire-init
-    content: Add init command to main CLI entry point
-    status: completed
-  - id: unit-tests
-    content: Write unit tests for init utilities and existing utils
-    status: completed
-  - id: integration-tests
-    content: Write integration tests with mocked filesystem/network
-    status: completed
-  - id: e2e-tests
-    content: Write e2e tests that run actual CLI commands
-    status: completed
-  - id: cleanup
-    content: Remove packages/ directory and update README
-    status: completed
+
+- id: restructure
+  content: Move packages/rudolph to root and merge package.json dependencies
+  status: completed
+- id: config
+  content: Update tsconfig, biome.json, and build config for single package
+  status: completed
+- id: init-command
+  content: Create src/commands/init.ts with full scaffolding logic
+  status: completed
+- id: init-utils
+  content: Port init utilities (prompts, tasks, validation) to src/utils/init/
+  status: completed
+- id: wire-init
+  content: Add init command to main CLI entry point
+  status: completed
+- id: unit-tests
+  content: Write unit tests for init utilities and existing utils
+  status: completed
+- id: integration-tests
+  content: Write integration tests with mocked filesystem/network
+  status: completed
+- id: e2e-tests
+  content: Write e2e tests that run actual CLI commands
+  status: completed
+- id: cleanup
+  content: Remove packages/ directory and update README
+  status: completed
+
 ---
 
 # Rudolph Single Package Migration

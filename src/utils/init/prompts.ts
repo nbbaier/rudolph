@@ -92,10 +92,7 @@ export async function handleTextPrompt(
 	defaultValue: string,
 	onCancel: () => never,
 ): Promise<string> {
-	const response = await showPrompt(
-		{ type: "text", ...config },
-		onCancel,
-	);
+	const response = await showPrompt({ type: "text", ...config }, onCancel);
 	return (response as string) || defaultValue;
 }
 
@@ -106,10 +103,7 @@ export async function handleSelectPrompt(
 	config: Omit<SelectPromptConfig, "type">,
 	onCancel: () => never,
 ): Promise<string> {
-	return (await showPrompt(
-		{ type: "select", ...config },
-		onCancel,
-	)) as string;
+	return (await showPrompt({ type: "select", ...config }, onCancel)) as string;
 }
 
 /**

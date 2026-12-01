@@ -3,21 +3,18 @@
 ### Setup & Fetching
 
 -  **`rudolph setup [year] [day]`** — Create solution files, download input, and fetch puzzle.
-
    -  `[year]`: Year (default: `AOC_YEAR` or current)
    -  `[day]`: Day (default: today)
    -  `-f, --force`: Overwrite existing files
    -  `-o, --output-dir <dir>`: Custom output directory
 
 -  **`rudolph input [year] [day]`** — Download puzzle input to `input.txt`.
-
    -  `[year]`: Year (default: `AOC_YEAR` or current)
    -  `[day]`: Day (default: today)
    -  `-f, --force`: Re-download even if exists
    -  `-o, --output-dir <dir>`
 
 -  **`rudolph puzzle [year] [day]`** — Download puzzle description to `puzzle.md` (uses cache if available).
-
    -  `[year]`: Year (default: `AOC_YEAR` or current)
    -  `[day]`: Day (default: today)
    -  `-f, --force`: Re-download even if exists
@@ -42,14 +39,12 @@
 ### Submitting & Tracking
 
 -  **`rudolph answer <year> <day> <part>`** — Run solution and submit answer to AoC.
-
    -  `<year>`: Year (e.g., 2024)
    -  `<day>`: Day number (1-25)
    -  `<part>`: `1` or `2`
    -  `--no-refresh`: Skip auto-refreshing puzzle after correct Part 1
 
 -  **`rudolph guesses [year] [day]`** — Show guess history for a specific day.
-
    -  `[year]`: Year (default: `AOC_YEAR` or current)
    -  `[day]`: Day (default: today)
    -  `--json`: Output as JSON
