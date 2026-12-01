@@ -16,7 +16,8 @@ export default defineConfig([
 	{
 		// The Library, the Package's main export. Built on its own so it never
 		// pulls in CLI code.
-		entry: { index: "src/lib/index.ts" },
+		// The test entry is its own subpath so the main entry never imports vitest.
+		entry: { index: "src/lib/index.ts", test: "src/lib/test.ts" },
 		format: ["esm"],
 		outDir: "dist/lib",
 		clean: true,
