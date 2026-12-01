@@ -64,3 +64,19 @@ export class RunnerImportError extends RudolphError {
 		this.name = "RunnerImportError";
 	}
 }
+
+export class InvalidPartError extends RudolphError {
+	constructor(part: string) {
+		super(`Invalid part "${part}". Expected 1, 2, or both.`);
+		this.name = "InvalidPartError";
+	}
+}
+
+export class NoConfiguredDayError extends RudolphError {
+	constructor(year: string, dir: string) {
+		super(
+			`No configured days found for ${year} in ${dir}. Pass a day explicitly or run "rudolph setup ${year} <day>".`,
+		);
+		this.name = "NoConfiguredDayError";
+	}
+}
