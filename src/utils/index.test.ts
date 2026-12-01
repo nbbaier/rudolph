@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, test } from "bun:test";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { createRunnerFile, getDayPath, loadFile } from "./index";
+import { createSolutionFile, getDayPath, loadFile } from "./index";
 
 describe("loadFile", () => {
 	let tempDir: string;
@@ -83,34 +83,34 @@ describe("getDayPath", () => {
 	});
 });
 
-describe("createRunnerFile", () => {
+describe("createSolutionFile", () => {
 	let tempDir: string;
 
 	beforeEach(() => {
-		tempDir = fs.mkdtempSync(path.join(os.tmpdir(), "rudolph-runner-"));
+		tempDir = fs.mkdtempSync(path.join(os.tmpdir(), "rudolph-solution-"));
 	});
 
 	afterEach(() => {
 		fs.rmSync(tempDir, { recursive: true, force: true });
 	});
 
-	test("creates runner file with template content", async () => {
-		const runnerPath = path.join(tempDir, "index.ts");
+	test("writes a Solution with p1 and p2 exported through defineSolution", async () => {
+		const solutionPath = path.join(tempDir, "index.ts");
 
-		await createRunnerFile(runnerPath);
+		await createSolutionFile(solutionPath);
 
-		expect(fs.existsSync(runnerPath)).toBe(true);
-		const content = fs.readFileSync(runnerPath, "utf-8");
-		expect(content).toContain("function part1");
-		expect(content).toContain("function part2");
-		expect(content).toContain("export default");
-		expect(content).toContain("p1: part1");
-		expect(content).toContain("p2: part2");
+		const content = fs.readFileSync(solutionPath, "utf-8");
+		expect(content).toContain(
+			'import { defineSolution } from "@nbbaier/rudolph";',
+		);
+		expect(content).toContain("function p1(");
+		expect(content).toContain("function p2(");
+		expect(content).toContain("export default defineSolution({ p1, p2 });");
 	});
 
 	test("requires parent directories to exist", async () => {
-		const runnerPath = path.join(tempDir, "nested", "dir", "index.ts");
+		const solutionPath = path.join(tempDir, "nested", "dir", "index.ts");
 
-		await expect(createRunnerFile(runnerPath)).rejects.toThrow();
+		await expect(createSolutionFile(solutionPath)).rejects.toThrow();
 	});
 });

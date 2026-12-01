@@ -31,19 +31,26 @@ export class InvalidSessionError extends RudolphError {
 	}
 }
 
-export class RunnerNotFoundError extends RudolphError {
+export class SolutionNotFoundError extends RudolphError {
 	constructor(path: string) {
-		super(`Runner not found at ${path}. Have you run "rudolph setup"?`);
-		this.name = "RunnerNotFoundError";
+		super(`Solution not found at ${path}. Have you run "rudolph setup"?`);
+		this.name = "SolutionNotFoundError";
 	}
 }
 
-export class InvalidRunnerError extends RudolphError {
+export class InvalidSolutionError extends RudolphError {
 	constructor(path: string) {
 		super(
-			`Runner at ${path} must default-export { p1: (input) => ..., p2: (input) => ... }.`,
+			`Solution at ${path} must default-export { p1?: (input) => ..., p2?: (input) => ... }. Wrap the export in defineSolution from "@nbbaier/rudolph" to have it type-checked.`,
 		);
-		this.name = "InvalidRunnerError";
+		this.name = "InvalidSolutionError";
+	}
+}
+
+export class PartNotDefinedError extends RudolphError {
+	constructor(path: string, part: "1" | "2") {
+		super(`Solution at ${path} does not define p${part}.`);
+		this.name = "PartNotDefinedError";
 	}
 }
 
@@ -56,12 +63,12 @@ export class InputNotFoundError extends RudolphError {
 	}
 }
 
-export class RunnerImportError extends RudolphError {
+export class SolutionImportError extends RudolphError {
 	constructor(path: string, cause?: Error) {
 		super(
-			`Failed to import runner at ${path}. Ensure it compiles correctly.${cause ? ` Error: ${cause.message}` : ""}`,
+			`Failed to import Solution at ${path}. Ensure it compiles correctly.${cause ? ` Error: ${cause.message}` : ""}`,
 		);
-		this.name = "RunnerImportError";
+		this.name = "SolutionImportError";
 	}
 }
 
