@@ -18,7 +18,8 @@
 	],
 	"exports": {
 		".": {
-			"import": "./dist/index.mjs"
+			"types": "./dist/lib/index.d.mts",
+			"import": "./dist/lib/index.mjs"
 		}
 	},
 	"scripts": {
