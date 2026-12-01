@@ -14,7 +14,7 @@ import {
 } from "../errors";
 import { isSolution } from "../lib/solution";
 import { getDayPath, loadFile } from ".";
-import { fileExists } from "./runtime";
+import { fileExists } from "./fs";
 
 export const daySchema = z
 	.string()

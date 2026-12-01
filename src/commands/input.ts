@@ -1,6 +1,6 @@
 import { buildDayPaths } from "../utils/cli-helpers";
 import { downloadInput } from "../utils/download";
-import { fileExists } from "../utils/runtime";
+import { fileExists } from "../utils/fs";
 
 export async function inputCommand(
 	year: string,

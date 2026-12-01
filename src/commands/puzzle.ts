@@ -1,7 +1,7 @@
 import { loadFile } from "../utils";
 import { buildDayPaths } from "../utils/cli-helpers";
 import { downloadPuzzle } from "../utils/download";
-import { fileExists } from "../utils/runtime";
+import { fileExists } from "../utils/fs";
 
 export async function puzzleCommand(
 	year: string,

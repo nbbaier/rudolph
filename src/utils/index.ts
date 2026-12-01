@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { getOutputDir } from "../env";
-import { ensureDirectory, fileExists, writeFile } from "./runtime";
+import { ensureDirectory, fileExists, writeFile } from "./fs";
 
 const SOLUTION_TEMPLATE = `import { defineSolution } from "@nbbaier/rudolph";
 

@@ -3,7 +3,7 @@ import fsPromises from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { getDayPath } from ".";
-import { ensureDirectory } from "./runtime";
+import { ensureDirectory } from "./fs";
 
 export type SubmissionStatus =
 	| "correct"
