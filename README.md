@@ -104,7 +104,7 @@ solutions/
         └── puzzle.md         # The puzzle description (downloaded)
 ```
 
-A day that already has an `index.ts` is left alone unless you pass `--force`.
+`setup` never overwrites an existing `index.ts`, `sample.txt` or test file unless you pass `--force`; it only adds the ones that are missing. A day that already has an `index.ts` is not downloaded again.
 
 ## Commands
 

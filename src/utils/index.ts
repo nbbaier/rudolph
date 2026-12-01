@@ -46,20 +46,25 @@ export interface DayFilePaths {
 }
 
 /**
- * Writes a day's Solution, empty Sample and test file. An existing day (one
- * with a Solution) is left alone unless `force` is set. Returns whether the
- * files were written.
+ * Writes a day's Solution, empty Sample and test file. Each file that already
+ * exists is left alone unless `force` is set. Returns whether the Solution was
+ * written, i.e. whether the day is new (or forced).
  */
 export async function writeDayFiles(
 	paths: DayFilePaths,
 	force: boolean,
 ): Promise<boolean> {
-	if (fileExists(paths.solution) && !force) {
-		return false;
-	}
 	await ensureDirectory(paths.solution);
-	await createSolutionFile(paths.solution);
-	await writeFile(paths.sample, "");
-	await writeFile(paths.test, TEST_TEMPLATE);
-	return true;
+	const writeUnlessPresent = async (filePath: string, content: string) => {
+		if (!force && fileExists(filePath)) return false;
+		await writeFile(filePath, content);
+		return true;
+	};
+	const wroteSolution = await writeUnlessPresent(
+		paths.solution,
+		SOLUTION_TEMPLATE,
+	);
+	await writeUnlessPresent(paths.sample, "");
+	await writeUnlessPresent(paths.test, TEST_TEMPLATE);
+	return wroteSolution;
 }

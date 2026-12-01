@@ -14,7 +14,7 @@ Rudolph runs on Bun only. Run these from inside a Project, through its package s
 
 ### Setup & Fetching
 
--  **`rudolph setup [year] [day]`** — Write the day's Solution (`index.ts`), empty Sample (`sample.txt`) and test file (`dayNN.test.ts`), then download the input and puzzle. An existing day is left alone unless forced.
+-  **`rudolph setup [year] [day]`** — Write the day's Solution (`index.ts`), empty Sample (`sample.txt`) and test file (`dayNN.test.ts`), then download the input and puzzle. Existing files are never overwritten unless forced; a day that already has a Solution is not downloaded again.
    -  `[year]`: Year (default: `AOC_YEAR` or current)
    -  `[day]`: Day (default: today)
    -  `-f, --force`: Re-setup an existing day, overwriting its files
