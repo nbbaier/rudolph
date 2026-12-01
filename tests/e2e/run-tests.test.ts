@@ -73,9 +73,9 @@ export default defineSolution({ p1: (input: string) => input.trim().length });
 	"day08/sample.txt": "abc\n",
 	"day08/day08.test.ts": testFile("{ p1: 3 }"),
 	// Several inline Examples for each part, different per part, with no Sample.
-	"day09/index.ts": SOLUTION,
-	"day09/helpers.ts": HELPERS,
-	"day09/day09.test.ts": testFile(`{
+	"day12/index.ts": SOLUTION,
+	"day12/helpers.ts": HELPERS,
+	"day12/day12.test.ts": testFile(`{
 	p1: [
 		{ input: "a\\nb", expected: 2 },
 		{ input: "a\\nb\\nc\\nd", expected: 99 },
@@ -83,12 +83,12 @@ export default defineSolution({ p1: (input: string) => input.trim().length });
 	p2: [{ input: "xy", expected: "XY" }],
 }`),
 	// Part one against the Sample, part two against several file Examples.
-	"day10/index.ts": SOLUTION,
-	"day10/helpers.ts": HELPERS,
-	"day10/sample.txt": "a\nb\nc\n",
-	"day10/small.txt": "ab\n",
-	"day10/large.txt": "abcdef\n",
-	"day10/day10.test.ts": testFile(`{
+	"day13/index.ts": SOLUTION,
+	"day13/helpers.ts": HELPERS,
+	"day13/sample.txt": "a\nb\nc\n",
+	"day13/small.txt": "ab\n",
+	"day13/large.txt": "abcdef\n",
+	"day13/day13.test.ts": testFile(`{
 	p1: 3,
 	p2: [
 		{ file: "small.txt", expected: "AB" },
@@ -96,9 +96,9 @@ export default defineSolution({ p1: (input: string) => input.trim().length });
 	],
 }`),
 	// A file Example naming a missing file.
-	"day11/index.ts": SOLUTION,
-	"day11/helpers.ts": HELPERS,
-	"day11/day11.test.ts": testFile(
+	"day14/index.ts": SOLUTION,
+	"day14/helpers.ts": HELPERS,
+	"day14/day14.test.ts": testFile(
 		`{ p1: [{ file: "missing.txt", expected: 1 }] }`,
 	),
 };
@@ -301,19 +301,19 @@ function resultTitled(file: string, title: string): AssertionResult {
 }
 
 test("each inline Example is checked as its own named test", () => {
-	const file = "day09/day09.test.ts";
+	const file = "day12/day12.test.ts";
 	expect(resultTitled(file, "p1 example 1").status).toBe("passed");
 	expect(failureOf(resultTitled(file, "p1 example 2"))).toContain("99");
 	expect(resultTitled(file, "p2 example 1").status).toBe("passed");
 	expect(resultsFor(file).map((r) => r.ancestorTitles)).toEqual([
-		["day 9"],
-		["day 9"],
-		["day 9"],
+		["day 12"],
+		["day 12"],
+		["day 12"],
 	]);
 });
 
 test("file Examples read their input from the day's directory, alongside a bare answer", () => {
-	const file = "day10/day10.test.ts";
+	const file = "day13/day13.test.ts";
 	expect(resultFor(file, "p1").status).toBe("passed");
 	expect(resultTitled(file, "p2 small.txt").status).toBe("passed");
 	expect(resultTitled(file, "p2 large.txt").status).toBe("passed");
@@ -321,10 +321,10 @@ test("file Examples read their input from the day's directory, alongside a bare 
 
 test("a file Example naming a missing file fails and names the file", () => {
 	const message = failureOf(
-		resultTitled("day11/day11.test.ts", "p1 missing.txt"),
+		resultTitled("day14/day14.test.ts", "p1 missing.txt"),
 	);
 	expect(message).toContain("Example file");
-	expect(message).toContain(path.join("day11", "missing.txt"));
+	expect(message).toContain(path.join("day14", "missing.txt"));
 });
 
 test("a default export that breaks the Solution contract fails", () => {
