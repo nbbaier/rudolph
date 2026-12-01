@@ -154,7 +154,7 @@ rudolph answer 2024 1 both  # Submit both parts
 Download and display puzzle description.
 
 ```bash
-rudolph puzzle            # Today's puzzle
+rudolph puzzle            # Latest configured day
 rudolph puzzle 2024 5     # Specific day
 rudolph puzzle --force    # Re-download
 ```
@@ -164,7 +164,7 @@ rudolph puzzle --force    # Re-download
 Download puzzle input.
 
 ```bash
-rudolph input             # Today's input
+rudolph input             # Latest configured day
 rudolph input 2024 5      # Specific day
 rudolph input --force     # Re-download
 ```

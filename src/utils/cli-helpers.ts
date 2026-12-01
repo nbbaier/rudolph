@@ -5,7 +5,9 @@ import { z } from "zod";
 import { getOutputDir } from "../env";
 import {
 	InputNotFoundError,
+	InvalidPartError,
 	InvalidRunnerError,
+	NoConfiguredDayError,
 	RunnerImportError,
 	RunnerNotFoundError,
 } from "../errors";
@@ -17,6 +19,54 @@ export const daySchema = z
 	.regex(/^\d{1,2}$/)
 	.transform((val) => val.padStart(2, "0"));
 export const yearSchema = z.string().regex(/^\d{4}$/);
+
+export type Part = "1" | "2" | "both";
+
+export function parsePart(value: string): Part {
+	if (value === "1" || value === "2" || value === "both") {
+		return value;
+	}
+	throw new InvalidPartError(value);
+}
+
+/** Number of puzzle days in a given Advent of Code year. */
+export function getPuzzleDayLimit(year: string): number {
+	return Number(year) >= 2025 ? 12 : 25;
+}
+
+/**
+ * Latest day (within the year's puzzle limit) that has a runner in the
+ * output directory, or undefined if none are configured.
+ */
+export function getLatestConfiguredDay(
+	year: string,
+	outputDir?: string,
+): string | undefined {
+	const dir = outputDir ?? getOutputDir();
+	for (let day = getPuzzleDayLimit(year); day >= 1; day--) {
+		const padded = day.toString().padStart(2, "0");
+		if (fileExists(buildDayPaths(year, padded, dir).runner)) {
+			return padded;
+		}
+	}
+	return undefined;
+}
+
+/** Parse an explicit day, or default to the latest configured day. */
+export function resolveDay(
+	dayArg: string | undefined,
+	year: string,
+	outputDir?: string,
+): string {
+	if (dayArg !== undefined) {
+		return daySchema.parse(dayArg);
+	}
+	const latest = getLatestConfiguredDay(year, outputDir);
+	if (!latest) {
+		throw new NoConfiguredDayError(year, outputDir ?? getOutputDir());
+	}
+	return latest;
+}
 
 export function getDefaultDay(): string {
 	return new Date().getDate().toString().padStart(2, "0");
@@ -33,14 +83,27 @@ export function getDefaultYear(): string {
 export interface DayYearOptions {
 	outputDir?: string;
 	force?: boolean;
-	part?: "1" | "2" | "both";
+	part?: Part;
 }
 
-export function withDayYearArguments(cmd: Command): Command {
-	return cmd
-		.argument("[year]", "Year (e.g., 2024)", getDefaultYear())
-		.argument("[day]", "Day number (1-25)", getDefaultDay())
-		.option("-o, --output-dir <dir>", "Output directory for generated files");
+/**
+ * Adds optional [year] [day] arguments. When `defaultDay` is omitted, the day
+ * argument has no default and should be resolved with `resolveDay`.
+ */
+export function withDayYearArguments(
+	cmd: Command,
+	defaultDay?: string,
+): Command {
+	cmd.argument("[year]", "Year (e.g., 2024)", getDefaultYear());
+	if (defaultDay === undefined) {
+		cmd.argument("[day]", "Day number (default: latest configured day)");
+	} else {
+		cmd.argument("[day]", "Day number (1-25)", defaultDay);
+	}
+	return cmd.option(
+		"-o, --output-dir <dir>",
+		"Output directory for generated files",
+	);
 }
 
 export function buildDayPaths(year: string, day: string, outputDir?: string) {

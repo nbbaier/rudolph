@@ -16,6 +16,8 @@ import {
 	daySchema,
 	getDefaultDay,
 	getDefaultYear,
+	parsePart,
+	resolveDay,
 	withDayYearArguments,
 	yearSchema,
 } from "./utils/cli-helpers";
@@ -77,6 +79,7 @@ withDayYearArguments(
 			"Create day folder, templates, sample stub, and fetch input+puzzle",
 		)
 		.option("-f, --force", "Force overwrite existing day (may erase work)"),
+	getDefaultDay(),
 ).action(async (yearArg: string, dayArg: string, options: DayYearOptions) => {
 	const day = daySchema.parse(dayArg);
 	const year = yearSchema.parse(yearArg);
@@ -88,26 +91,32 @@ withDayYearArguments(
 		.command("input")
 		.description("Download puzzle input to input.txt")
 		.option("-f, --force", "Force re-download even if files exist"),
-).action(async (yearArg: string, dayArg: string, options: DayYearOptions) => {
-	const day = daySchema.parse(dayArg);
-	const year = yearSchema.parse(yearArg);
-	await inputCommand(year, day, options.force || false, options.outputDir);
-});
+).action(
+	async (
+		yearArg: string,
+		dayArg: string | undefined,
+		options: DayYearOptions,
+	) => {
+		const year = yearSchema.parse(yearArg);
+		const day = resolveDay(dayArg, year, options.outputDir);
+		await inputCommand(year, day, options.force || false, options.outputDir);
+	},
+);
 
 program
 	.command("run")
 	.description("Run solution against sample or input with timing")
 	.argument("<target>", "sample | input")
 	.argument("[year]", "Year (e.g., 2024)", getDefaultYear())
-	.argument("[day]", "Day number (1-25)", getDefaultDay())
+	.argument("[day]", "Day number (default: latest configured day)")
 	.argument("[part]", "Which part to run (1, 2, or both)", "both")
 	.option("-o, --output-dir <dir>", "Output directory for generated files")
 	.action(
 		async (
 			target: string,
 			yearArg: string,
-			dayArg: string,
-			partArg: "1" | "2" | "both",
+			dayArg: string | undefined,
+			partArg: string,
 			options: { outputDir?: string },
 		) => {
 			const normalizedTarget =
@@ -115,9 +124,10 @@ program
 			if (!normalizedTarget) {
 				throw new RudolphError('run target must be "sample" or "input"');
 			}
-			const day = daySchema.parse(dayArg);
+			const part = parsePart(partArg);
 			const year = yearSchema.parse(yearArg);
-			await runCommand(year, day, normalizedTarget, options.outputDir, partArg);
+			const day = resolveDay(dayArg, year, options.outputDir);
+			await runCommand(year, day, normalizedTarget, options.outputDir, part);
 		},
 	);
 
@@ -133,19 +143,14 @@ program
 		async (
 			yearArg: string,
 			dayArg: string,
-			partArg: DayYearOptions["part"],
+			partArg: string,
 			options: { outputDir?: string; refresh?: boolean },
 		) => {
+			const part = parsePart(partArg);
 			const day = daySchema.parse(dayArg);
 			const year = yearSchema.parse(yearArg);
 			const refresh = options.refresh !== false;
-			await answerCommand(
-				year,
-				day,
-				partArg ?? "1",
-				options.outputDir,
-				refresh,
-			);
+			await answerCommand(year, day, part, options.outputDir, refresh);
 		},
 	);
 
@@ -157,11 +162,11 @@ withDayYearArguments(
 ).action(
 	async (
 		yearArg: string,
-		dayArg: string,
+		dayArg: string | undefined,
 		options: DayYearOptions & { json?: boolean },
 	) => {
-		const day = daySchema.parse(dayArg);
 		const year = yearSchema.parse(yearArg);
+		const day = resolveDay(dayArg, year, options.outputDir);
 		await guessesCommand(year, day, options.outputDir, options.json);
 	},
 );
@@ -185,11 +190,11 @@ withDayYearArguments(
 ).action(
 	async (
 		yearArg: string,
-		dayArg: string,
+		dayArg: string | undefined,
 		options: DayYearOptions & { print?: boolean },
 	) => {
-		const day = daySchema.parse(dayArg);
 		const year = yearSchema.parse(yearArg);
+		const day = resolveDay(dayArg, year, options.outputDir);
 		const print = options.print !== false;
 		await puzzleCommand(
 			year,
@@ -208,11 +213,17 @@ withDayYearArguments(
 			"Re-download puzzle (blocks unless part 1 complete; --force overrides)",
 		)
 		.option("-f, --force", "Force refresh even if part 1 not complete"),
-).action(async (yearArg: string, dayArg: string, options: DayYearOptions) => {
-	const day = daySchema.parse(dayArg);
-	const year = yearSchema.parse(yearArg);
-	await refreshCommand(year, day, options.force || false, options.outputDir);
-});
+).action(
+	async (
+		yearArg: string,
+		dayArg: string | undefined,
+		options: DayYearOptions,
+	) => {
+		const year = yearSchema.parse(yearArg);
+		const day = resolveDay(dayArg, year, options.outputDir);
+		await refreshCommand(year, day, options.force || false, options.outputDir);
+	},
+);
 
 program.parseAsync().catch((error: unknown) => {
 	if (error instanceof RudolphError) {

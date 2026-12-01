@@ -1,9 +1,17 @@
-import { afterEach, describe, expect, test } from "bun:test";
+import { afterEach, beforeEach, describe, expect, test } from "bun:test";
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
+import { InvalidPartError, NoConfiguredDayError } from "../errors";
 import {
 	buildDayPaths,
 	daySchema,
 	getDefaultDay,
 	getDefaultYear,
+	getLatestConfiguredDay,
+	getPuzzleDayLimit,
+	parsePart,
+	resolveDay,
 	yearSchema,
 } from "./cli-helpers";
 
@@ -127,5 +135,88 @@ describe("buildDayPaths", () => {
 
 		expect(paths.dayPath).toContain("day01");
 		expect(paths.test).toContain("day1.test.ts");
+	});
+});
+
+describe("parsePart", () => {
+	test("accepts 1, 2, and both", () => {
+		expect(parsePart("1")).toBe("1");
+		expect(parsePart("2")).toBe("2");
+		expect(parsePart("both")).toBe("both");
+	});
+
+	test("rejects anything else", () => {
+		for (const value of ["3", "0", "", "Both", "1,2"]) {
+			expect(() => parsePart(value)).toThrow(InvalidPartError);
+		}
+	});
+});
+
+describe("getPuzzleDayLimit", () => {
+	test("is 25 for 2015-2024", () => {
+		expect(getPuzzleDayLimit("2015")).toBe(25);
+		expect(getPuzzleDayLimit("2024")).toBe(25);
+	});
+
+	test("is 12 from 2025 onward", () => {
+		expect(getPuzzleDayLimit("2025")).toBe(12);
+		expect(getPuzzleDayLimit("2026")).toBe(12);
+	});
+});
+
+describe("latest configured day", () => {
+	let dir: string;
+
+	function configure(year: string, day: string) {
+		const dayDir = path.join(dir, year, `day${day}`);
+		fs.mkdirSync(dayDir, { recursive: true });
+		fs.writeFileSync(path.join(dayDir, "index.ts"), "");
+	}
+
+	beforeEach(() => {
+		dir = fs.mkdtempSync(path.join(os.tmpdir(), "rudolph-days-"));
+	});
+
+	afterEach(() => {
+		fs.rmSync(dir, { recursive: true, force: true });
+	});
+
+	test("returns the greatest day with a runner", () => {
+		configure("2024", "01");
+		configure("2024", "11");
+		configure("2024", "03");
+		expect(getLatestConfiguredDay("2024", dir)).toBe("11");
+	});
+
+	test("ignores day folders without a runner", () => {
+		configure("2025", "05");
+		fs.mkdirSync(path.join(dir, "2025", "day06"), { recursive: true });
+		expect(getLatestConfiguredDay("2025", dir)).toBe("05");
+	});
+
+	test("respects the year's puzzle-day limit", () => {
+		configure("2025", "12");
+		configure("2025", "29");
+		expect(getLatestConfiguredDay("2025", dir)).toBe("12");
+	});
+
+	test("returns undefined when nothing is configured", () => {
+		expect(getLatestConfiguredDay("2025", dir)).toBeUndefined();
+	});
+
+	test("resolveDay prefers an explicit day", () => {
+		configure("2024", "11");
+		expect(resolveDay("3", "2024", dir)).toBe("03");
+	});
+
+	test("resolveDay falls back to the latest configured day", () => {
+		configure("2024", "11");
+		expect(resolveDay(undefined, "2024", dir)).toBe("11");
+	});
+
+	test("resolveDay throws when nothing is configured", () => {
+		expect(() => resolveDay(undefined, "2024", dir)).toThrow(
+			NoConfiguredDayError,
+		);
 	});
 });
