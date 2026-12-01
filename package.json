@@ -52,7 +52,6 @@
 		"commander": "^15.1.0",
 		"defuddle": "^0.19.13",
 		"jsdom": "^31.0.1",
-		"mdast": "^3.0.0",
 		"remark-frontmatter": "^5.0.0",
 		"remark-normalize-headings": "^4.0.0",
 		"remark-parse": "^11.0.0",
