@@ -14,7 +14,8 @@
 		"rudolph": "dist/index.mjs"
 	},
 	"files": [
-		"dist"
+		"dist",
+		"templates"
 	],
 	"exports": {
 		".": {

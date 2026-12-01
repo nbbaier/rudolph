@@ -190,7 +190,40 @@ type ScaffoldContext = {
 	aocYear: string;
 	aocUserAgent: string;
 	solutionsDir: string;
+	/** Copy the starter helpers into `<solutionsDir>/helpers`. */
+	starterHelpers?: boolean;
 };
+
+/**
+ * The starter helpers ship as templates in the Package's `templates/`
+ * directory. Walk up from this module so the lookup works both from source and
+ * from the bundled CLI in `dist/`.
+ */
+function findStarterHelpersDir(): string {
+	let dir = import.meta.dirname;
+	while (true) {
+		const candidate = path.join(dir, "templates", "starter-helpers");
+		if (fs.existsSync(candidate)) return candidate;
+		const parent = path.dirname(dir);
+		if (parent === dir) {
+			throw new Error("Could not find the starter helper templates");
+		}
+		dir = parent;
+	}
+}
+
+async function copyStarterHelpers(projectDir: string, solutionsDir: string) {
+	const source = findStarterHelpersDir();
+	const target = path.join(projectDir, solutionsDir, "helpers");
+	await fs.promises.mkdir(target, { recursive: true });
+	for (const file of await fs.promises.readdir(source)) {
+		const content = await fs.promises.readFile(
+			path.join(source, file),
+			"utf-8",
+		);
+		await writeIfAbsent(path.join(target, file), content);
+	}
+}
 
 export async function scaffoldProject(ctx: ScaffoldContext) {
 	const projectDir = ctx.cwd;
@@ -225,6 +258,10 @@ export async function scaffoldProject(ctx: ScaffoldContext) {
 		path.resolve(projectDir, "vitest.config.ts"),
 		generateVitestConfig(ctx.solutionsDir),
 	);
+
+	if (ctx.starterHelpers) {
+		await copyStarterHelpers(projectDir, ctx.solutionsDir);
+	}
 
 	await ensureGitignore(projectDir, [
 		"node_modules",

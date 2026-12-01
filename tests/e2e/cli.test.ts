@@ -93,6 +93,14 @@ describe("CLI e2e tests", () => {
 			expect(stdout).not.toContain("--pm");
 			expect(stdout).not.toMatch(/package manager/i);
 		});
+
+		test("offers a non-interactive choice for the starter helpers", async () => {
+			const { stdout, code } = await runCli(["init", "--help"], tempDir);
+
+			expect(code).toBe(0);
+			expect(stdout).toContain("--helpers");
+			expect(stdout).toContain("--no-helpers");
+		});
 	});
 
 	describe("rudolph setup --help", () => {

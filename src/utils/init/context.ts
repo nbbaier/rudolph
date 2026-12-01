@@ -14,6 +14,7 @@ export interface InitContext {
 	projectName?: string;
 	install?: boolean;
 	git?: boolean;
+	starterHelpers?: boolean;
 	solutionsDirArg?: string;
 	solutionsDir?: string;
 	solutionsPath?: string;
@@ -29,6 +30,7 @@ export function createContext(options: {
 	dryRun?: boolean;
 	install?: boolean;
 	git?: boolean;
+	helpers?: boolean;
 	solutionsDir?: string;
 }): InitContext {
 	return {
@@ -37,6 +39,7 @@ export function createContext(options: {
 		yes: options.yes,
 		install: options.install,
 		git: options.git,
+		starterHelpers: options.helpers,
 		solutionsDirArg: options.solutionsDir,
 		tasks: [],
 		exit(code: number): never {
