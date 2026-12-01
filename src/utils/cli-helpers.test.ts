@@ -114,7 +114,7 @@ describe("buildDayPaths", () => {
 		const paths = buildDayPaths("2024", "05", "./solutions");
 
 		expect(paths.dayPath).toContain("solutions/2024/day05");
-		expect(paths.runner).toContain("solutions/2024/day05/index.ts");
+		expect(paths.solution).toContain("solutions/2024/day05/index.ts");
 		expect(paths.puzzle).toContain("solutions/2024/day05/puzzle.md");
 		expect(paths.test).toContain("solutions/2024/day05/day05.test.ts");
 		expect(paths.sample).toContain("solutions/2024/day05/sample.txt");
@@ -126,7 +126,7 @@ describe("buildDayPaths", () => {
 		const paths = buildDayPaths("2023", "25", "/custom/path");
 
 		expect(paths.dayPath).toBe("/custom/path/2023/day25");
-		expect(paths.runner).toBe("/custom/path/2023/day25/index.ts");
+		expect(paths.solution).toBe("/custom/path/2023/day25/index.ts");
 		expect(paths.puzzle).toBe("/custom/path/2023/day25/puzzle.md");
 	});
 
@@ -181,14 +181,14 @@ describe("latest configured day", () => {
 		fs.rmSync(dir, { recursive: true, force: true });
 	});
 
-	test("returns the greatest day with a runner", () => {
+	test("returns the greatest day with a Solution", () => {
 		configure("2024", "01");
 		configure("2024", "11");
 		configure("2024", "03");
 		expect(getLatestConfiguredDay("2024", dir)).toBe("11");
 	});
 
-	test("ignores day folders without a runner", () => {
+	test("ignores day folders without a Solution", () => {
 		configure("2025", "05");
 		fs.mkdirSync(path.join(dir, "2025", "day06"), { recursive: true });
 		expect(getLatestConfiguredDay("2025", dir)).toBe("05");

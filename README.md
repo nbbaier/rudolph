@@ -208,20 +208,22 @@ AOC_USER_AGENT=your.email@example.com
 
 ## Solution Format
 
-Each day's solution should export a default object with `p1` and `p2` functions:
+Each day's Solution default-exports an object with `p1` and `p2` functions, wrapped in `defineSolution` from the Library so a malformed export fails type checking. Either part may be omitted until you write it:
 
 ```typescript
-function part1(input: string): number | string {
-	// Your solution for part 1
+import { defineSolution } from "@nbbaier/rudolph";
+
+function p1(input: string): number | string {
+	// Your Solution for part 1
 	return 0;
 }
 
-function part2(input: string): number | string {
-	// Your solution for part 2
+function p2(input: string): number | string {
+	// Your Solution for part 2
 	return 0;
 }
 
-export default { p1: part1, p2: part2 };
+export default defineSolution({ p1, p2 });
 ```
 
 ## Troubleshooting

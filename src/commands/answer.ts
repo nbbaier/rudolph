@@ -1,5 +1,6 @@
+import { PartNotDefinedError } from "../errors";
 import { recordSubmission, submitAnswer } from "../utils/answer";
-import { buildDayPaths, executeRunner } from "../utils/cli-helpers";
+import { buildDayPaths, executeSolution } from "../utils/cli-helpers";
 import type { GuessEntry } from "../utils/guesses";
 import { loadGuesses } from "../utils/guesses";
 import { refreshCommand } from "./refresh";
@@ -98,7 +99,14 @@ export async function answerCommand(
 ): Promise<void> {
 	const paths = buildDayPaths(year, day, outputDir);
 	const guesses = await loadGuesses(year, day, outputDir);
-	const result = await executeRunner(paths.runner, paths.input, part);
+	const result = await executeSolution(paths.solution, paths.input, part);
+	if (part === "both") {
+		// Submit nothing unless the Solution defines both parts.
+		if (result.p1 === undefined)
+			throw new PartNotDefinedError(paths.solution, "1");
+		if (result.p2 === undefined)
+			throw new PartNotDefinedError(paths.solution, "2");
+	}
 	if (part === "1" || part === "both") {
 		const answer1 = normalizeAnswer(result.p1);
 		const entry = await handlePart(
