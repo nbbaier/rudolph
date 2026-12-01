@@ -13,14 +13,15 @@ export class Grid<T = string> {
 		this.cols = cells[0]?.length ?? 0;
 	}
 
-	/** Builds a grid of single characters from the puzzle input. */
+	/**
+	 * Builds a grid of single characters from the puzzle input, ignoring
+	 * trailing newlines and accepting `\n` or `\r\n` line endings (the same rows
+	 * as `charGrid` from `@nbbaier/rudolph`).
+	 */
 	static fromInput(input: string): Grid<string> {
-		return new Grid(
-			input
-				.trimEnd()
-				.split("\n")
-				.map((line) => line.split("")),
-		);
+		const body = input.replace(/(?:\r?\n)+$/, "");
+		const rows = body === "" ? [] : body.split(/\r?\n/);
+		return new Grid(rows.map((line) => [...line]));
 	}
 
 	inBounds({ x, y }: Point): boolean {

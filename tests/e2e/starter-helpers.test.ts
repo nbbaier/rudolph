@@ -75,6 +75,9 @@ test("helpers work", () => {
 	const grid = Grid.fromInput("ab\\ncd\\n");
 	const origin: Point = { x: 0, y: 0 };
 	expect(grid.get({ x: 1, y: 1 })).toBe("d");
+	const crlf = Grid.fromInput("ab\\r\\ncd\\r\\n\\r\\n");
+	expect([crlf.rows, crlf.cols]).toEqual([2, 2]);
+	expect(crlf.get({ x: 1, y: 0 })).toBe("b");
 	expect(grid.getNeighbors(origin)).toHaveLength(2);
 	expect(getNeighbors(origin, true)).toHaveLength(8);
 	expect(CARDINALS.u).toEqual({ dx: 0, dy: -1 });
