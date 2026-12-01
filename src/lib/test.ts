@@ -9,11 +9,25 @@ type Answer = string | number;
 
 type PartName = "p1" | "p2";
 
+/**
+ * One puzzle input paired with its expected answer for one part. The input is
+ * given inline, or as the name of a file in the day's directory.
+ */
+export type Example =
+	| { expected: Answer; input: string; file?: never }
+	| { expected: Answer; file: string; input?: never };
+
+/**
+ * What to check a part against: a bare expected answer, checked against the
+ * day's Sample, or a list of Examples.
+ */
+type PartExpectation = Answer | Example[];
+
 export interface RunTestsOptions {
-	/** Expected answer for part one, checked against the day's Sample. */
-	p1?: Answer;
-	/** Expected answer for part two, checked against the day's Sample. */
-	p2?: Answer;
+	/** Expected answer for part one, or a list of Examples for it. */
+	p1?: PartExpectation;
+	/** Expected answer for part two, or a list of Examples for it. */
+	p2?: PartExpectation;
 	/**
 	 * The day's directory. Defaults to the directory of the file that calls
 	 * `runTests`.
@@ -22,31 +36,53 @@ export interface RunTestsOptions {
 }
 
 /**
- * Registers the day's tests: each part with an expected answer is checked by
- * running the day's Solution against the day's Sample; an omitted part is a
- * todo test.
+ * Registers the day's tests: a part with a bare expected answer is checked by
+ * running the day's Solution against the day's Sample; a part with Examples
+ * gets one test per Example; an omitted part is a todo test.
  */
 export function runTests(options: RunTestsOptions = {}): void {
 	const dir = path.resolve(options.dir ?? callerDirectory());
 	describe(dayName(dir), () => {
 		for (const part of ["p1", "p2"] as const) {
-			const expected = options[part];
-			if (expected === undefined) {
+			const expectation = options[part];
+			if (expectation === undefined) {
 				test.todo(part);
+			} else if (Array.isArray(expectation)) {
+				for (const [index, example] of expectation.entries()) {
+					const name =
+						example.file === undefined
+							? `${part} example ${index + 1}`
+							: `${part} ${example.file}`;
+					test(name, async () => {
+						const run = await loadPart(dir, part);
+						const input =
+							example.file === undefined
+								? example.input
+								: readExampleFile(dir, part, example.file);
+						expect(run(input)).toEqual(example.expected);
+					});
+				}
 			} else {
 				test(part, async () => {
-					const solution = await loadSolution(dir);
-					const run = solution[part];
-					if (!run) {
-						throw new Error(
-							`The Solution in ${dir} does not define ${part}, but an expected answer was given for it.`,
-						);
-					}
-					expect(run(readSample(dir, part))).toEqual(expected);
+					const run = await loadPart(dir, part);
+					expect(run(readSample(dir, part))).toEqual(expectation);
 				});
 			}
 		}
 	});
+}
+
+async function loadPart(
+	dir: string,
+	part: PartName,
+): Promise<(input: string) => Answer> {
+	const run = (await loadSolution(dir))[part];
+	if (!run) {
+		throw new Error(
+			`The Solution in ${dir} does not define ${part}, but an expected answer was given for it.`,
+		);
+	}
+	return run;
 }
 
 function dayName(dir: string): string {
@@ -68,6 +104,17 @@ function readSample(dir: string, part: PartName): string {
 		);
 	}
 	return sample;
+}
+
+function readExampleFile(dir: string, part: PartName, file: string): string {
+	const filePath = path.join(dir, file);
+	try {
+		return fs.readFileSync(filePath, "utf8");
+	} catch {
+		throw new Error(
+			`An Example file for ${part} could not be read: ${filePath} is missing. Add the file to the day's directory, or give the Example its input inline.`,
+		);
+	}
 }
 
 async function loadSolution(dir: string): Promise<Solution> {

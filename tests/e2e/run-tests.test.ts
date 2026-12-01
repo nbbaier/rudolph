@@ -70,6 +70,35 @@ export default defineSolution({ p1: (input: string) => input.trim().length });
 	"day08/index.ts": "export default { p1: 3 };\n",
 	"day08/sample.txt": "abc\n",
 	"day08/day08.test.ts": testFile("{ p1: 3 }"),
+	// Several inline Examples for each part, different per part, with no Sample.
+	"day09/index.ts": SOLUTION,
+	"day09/helpers.ts": HELPERS,
+	"day09/day09.test.ts": testFile(`{
+	p1: [
+		{ input: "a\\nb", expected: 2 },
+		{ input: "a\\nb\\nc\\nd", expected: 99 },
+	],
+	p2: [{ input: "xy", expected: "XY" }],
+}`),
+	// Part one against the Sample, part two against several file Examples.
+	"day10/index.ts": SOLUTION,
+	"day10/helpers.ts": HELPERS,
+	"day10/sample.txt": "a\nb\nc\n",
+	"day10/small.txt": "ab\n",
+	"day10/large.txt": "abcdef\n",
+	"day10/day10.test.ts": testFile(`{
+	p1: 3,
+	p2: [
+		{ file: "small.txt", expected: "AB" },
+		{ file: "large.txt", expected: "ABCDEF" },
+	],
+}`),
+	// A file Example naming a missing file.
+	"day11/index.ts": SOLUTION,
+	"day11/helpers.ts": HELPERS,
+	"day11/day11.test.ts": testFile(
+		`{ p1: [{ file: "missing.txt", expected: 1 }] }`,
+	),
 };
 
 interface AssertionResult {
@@ -213,13 +242,20 @@ test("an explicit directory overrides the one found from the call stack", () => 
 	expect(p1.ancestorTitles).toEqual(["day 5"]);
 });
 
-test("the test subpath ships types for runTests", () => {
+test("the test subpath ships types for runTests and Example", () => {
 	fs.writeFileSync(
 		path.join(workspace, "solutions/2025/day01/typed.ts"),
-		`import { runTests } from "@nbbaier/rudolph/test";
+		`import { type Example, runTests } from "@nbbaier/rudolph/test";
 runTests({ p1: 3 });
 // @ts-expect-error expected answers are strings or numbers
 runTests({ p1: true });
+const examples: Example[] = [
+	{ input: "a", expected: 1 },
+	{ file: "small.txt", expected: "A" },
+];
+runTests({ p1: examples, p2: 3 });
+// @ts-expect-error an Example has inline input or a file, not both
+runTests({ p1: [{ input: "a", file: "small.txt", expected: 1 }] });
 `,
 	);
 	fs.writeFileSync(
@@ -243,6 +279,40 @@ runTests({ p1: true });
 		{ cwd: workspace, encoding: "utf8", timeout: 30_000 },
 	);
 	expect(check.status, check.stdout + check.stderr).toBe(0);
+});
+
+/** The reported test titled `title` in the test file at `file`. */
+function resultTitled(file: string, title: string): AssertionResult {
+	const result = resultsFor(file).find((r) => r.title === title);
+	expect(result, `no test titled "${title}" in ${file}`).toBeDefined();
+	return result as AssertionResult;
+}
+
+test("each inline Example is checked as its own named test", () => {
+	const file = "day09/day09.test.ts";
+	expect(resultTitled(file, "p1 example 1").status).toBe("passed");
+	expect(failureOf(resultTitled(file, "p1 example 2"))).toContain("99");
+	expect(resultTitled(file, "p2 example 1").status).toBe("passed");
+	expect(resultsFor(file).map((r) => r.ancestorTitles)).toEqual([
+		["day 9"],
+		["day 9"],
+		["day 9"],
+	]);
+});
+
+test("file Examples read their input from the day's directory, alongside a bare answer", () => {
+	const file = "day10/day10.test.ts";
+	expect(resultFor(file, "p1").status).toBe("passed");
+	expect(resultTitled(file, "p2 small.txt").status).toBe("passed");
+	expect(resultTitled(file, "p2 large.txt").status).toBe("passed");
+});
+
+test("a file Example naming a missing file fails and names the file", () => {
+	const message = failureOf(
+		resultTitled("day11/day11.test.ts", "p1 missing.txt"),
+	);
+	expect(message).toContain("Example file");
+	expect(message).toContain(path.join("day11", "missing.txt"));
 });
 
 test("a default export that breaks the Solution contract fails", () => {
