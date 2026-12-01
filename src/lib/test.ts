@@ -14,8 +14,8 @@ type PartName = "p1" | "p2";
  * given inline, or as the name of a file in the day's directory.
  */
 export type Example =
-	| { expected: Answer; input: string; file?: never }
-	| { expected: Answer; file: string; input?: never };
+	| { output: Answer; input: string; file?: never }
+	| { output: Answer; file: string; input?: never };
 
 /**
  * What to check a part against: a bare expected answer, checked against the
@@ -59,7 +59,7 @@ export function runTests(options: RunTestsOptions = {}): void {
 							example.file === undefined
 								? example.input
 								: readExampleFile(dir, part, example.file);
-						expect(run(input)).toEqual(example.expected);
+						expect(run(input)).toEqual(example.output);
 					});
 				}
 			} else {

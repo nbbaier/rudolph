@@ -77,10 +77,10 @@ export default defineSolution({ p1: (input: string) => input.trim().length });
 	"day12/helpers.ts": HELPERS,
 	"day12/day12.test.ts": testFile(`{
 	p1: [
-		{ input: "a\\nb", expected: 2 },
-		{ input: "a\\nb\\nc\\nd", expected: 99 },
+		{ input: "a\\nb", output: 2 },
+		{ input: "a\\nb\\nc\\nd", output: 99 },
 	],
-	p2: [{ input: "xy", expected: "XY" }],
+	p2: [{ input: "xy", output: "XY" }],
 }`),
 	// Part one against the Sample, part two against several file Examples.
 	"day13/index.ts": SOLUTION,
@@ -91,15 +91,15 @@ export default defineSolution({ p1: (input: string) => input.trim().length });
 	"day13/day13.test.ts": testFile(`{
 	p1: 3,
 	p2: [
-		{ file: "small.txt", expected: "AB" },
-		{ file: "large.txt", expected: "ABCDEF" },
+		{ file: "small.txt", output: "AB" },
+		{ file: "large.txt", output: "ABCDEF" },
 	],
 }`),
 	// A file Example naming a missing file.
 	"day14/index.ts": SOLUTION,
 	"day14/helpers.ts": HELPERS,
 	"day14/day14.test.ts": testFile(
-		`{ p1: [{ file: "missing.txt", expected: 1 }] }`,
+		`{ p1: [{ file: "missing.txt", output: 1 }] }`,
 	),
 };
 
@@ -262,12 +262,12 @@ runTests({ p1: 3 });
 // @ts-expect-error expected answers are strings or numbers
 runTests({ p1: true });
 const examples: Example[] = [
-	{ input: "a", expected: 1 },
-	{ file: "small.txt", expected: "A" },
+	{ input: "a", output: 1 },
+	{ file: "small.txt", output: "A" },
 ];
 runTests({ p1: examples, p2: 3 });
 // @ts-expect-error an Example has inline input or a file, not both
-runTests({ p1: [{ input: "a", file: "small.txt", expected: 1 }] });
+runTests({ p1: [{ input: "a", file: "small.txt", output: 1 }] });
 `,
 	);
 	fs.writeFileSync(

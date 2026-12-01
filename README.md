@@ -232,19 +232,19 @@ Give a part a **bare expected answer** to check it against the day's Sample (`sa
 runTests({ p1: 142, p2: 281 });
 ```
 
-Or give a part a **list of Examples**. Each Example has an `expected` answer and either an inline `input` or the name of a `file` in the day's directory. Each part can have its own Examples, and each Example is reported as its own test:
+Or give a part a **list of Examples**. Each Example has an `output` (the expected answer) and either an inline `input` or the name of a `file` in the day's directory. Each part can have its own Examples, and each Example is reported as its own test:
 
 ```typescript
 import { runTests } from "@nbbaier/rudolph/test";
 
 runTests({
 	p1: [
-		{ input: "(())", expected: 0 },
-		{ input: "))(((((", expected: 3 },
+		{ input: "(())", output: 0 },
+		{ input: "(((", output: 3 },
 	],
 	p2: [
-		{ file: "sample.txt", expected: 5 },
-		{ file: "sample-large.txt", expected: 1924 },
+		{ file: "sample.txt", output: 5 },
+		{ file: "sample2.txt", output: 117_440 },
 	],
 });
 ```
