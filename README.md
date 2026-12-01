@@ -71,23 +71,23 @@ bun add -d @nbbaier/rudolph@latest
 | ------------------------- | -------------------------------------------------------------------------------------------------- |
 | `package.json`            | `setup`, `run:sample`, `run:input` scripts calling `rudolph`, and a `test` script (`vitest`)       |
 | `.env`                    | `AOC_SESSION`, `AOC_YEAR`, `OUTPUT_DIR` and `AOC_USER_AGENT` (see [Configuration](#configuration)) |
-| `tsconfig.json`           | Bun TypeScript config with an `@/*` alias for the solutions directory                              |
+| `tsconfig.json`           | Bun TypeScript config with an `@/*` alias for `src/`                                               |
 | `vitest.config.ts`        | vitest config with the same `@/` alias                                                             |
-| `<solutionsDir>/helpers/` | Optional starter helpers (see below)                                                               |
+| `src/utils/`              | Optional starter helpers (see below)                                                               |
 | `README.md`, `.gitignore` | A short Project README and the usual ignores                                                       |
 
 Dev dependencies are `@nbbaier/rudolph`, `vitest`, `typescript`, `@types/bun` and `@types/node`. `init` writes no lint or format tooling; bring your own. Existing `tsconfig.json` and `vitest.config.ts` files are left alone.
 
 ### Starter helpers
 
-Unless you decline at the prompt (or pass `--no-helpers`), `init` copies a small set of puzzle helpers into `<solutionsDir>/helpers` (`solutions/helpers` by default):
+Unless you decline at the prompt (or pass `--no-helpers`), `init` copies a small set of puzzle helpers into `src/utils`:
 
 - `point.ts` — `Point` and `Direction` types, the cardinal and diagonal directions, `move`
-- `neighbours.ts` — the 4 or 8 neighbours of a point
+- `neighbors.ts` — `getNeighbors`, the 4 or 8 neighbors of a point
 - `grid.ts` — a rectangular `Grid` addressed by `Point`
 - `queue.ts` — a FIFO `Queue`
 
-They are plain source you own: edit them freely, import them with `@/helpers/...`, or delete them. Nothing else in the scaffold imports them, and the Package never updates them after `init`.
+They are plain source you own: edit them freely, import them with `@/utils/...`, or delete them. Solutions stay in the solutions directory. Nothing else in the scaffold imports them, and the Package never updates them after `init`.
 
 ## Day layout
 

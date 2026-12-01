@@ -83,7 +83,7 @@ test("a generated Project's test script runs vitest with the @/ alias", async ()
 			path.join(repoRoot, "node_modules"),
 			path.join(workspace, "node_modules"),
 		);
-		const libDir = path.join(workspace, "solutions/lib");
+		const libDir = path.join(workspace, "src/lib");
 		fs.mkdirSync(libDir, { recursive: true });
 		fs.writeFileSync(
 			path.join(libDir, "double.ts"),

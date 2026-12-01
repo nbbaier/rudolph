@@ -165,6 +165,8 @@ describe("writeDayFiles", () => {
 		fs.writeFileSync(paths.test, "my tests");
 
 		expect(await writeDayFiles(paths, true)).toBe(true);
-		expect(fs.readFileSync(paths.test, "utf-8")).toContain("await runTests({});");
+		expect(fs.readFileSync(paths.test, "utf-8")).toContain(
+			"await runTests({});",
+		);
 	});
 });

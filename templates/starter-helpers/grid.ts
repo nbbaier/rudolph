@@ -1,4 +1,4 @@
-import { neighbours } from "./neighbours";
+import { getNeighbors } from "./neighbors";
 import type { Point } from "./point";
 
 /** A rectangular grid of cells, addressed by `Point`. */
@@ -36,9 +36,9 @@ export class Grid<T = string> {
 		if (row && this.inBounds(point)) row[point.x] = value;
 	}
 
-	/** The in-bounds neighbours of `point`. */
-	neighbours(point: Point, diagonal = false): Point[] {
-		return neighbours(point, diagonal).filter((p) => this.inBounds(p));
+	/** The in-bounds neighbors of `point`. */
+	getNeighbors(point: Point, diagonal = false): Point[] {
+		return getNeighbors(point, diagonal).filter((p) => this.inBounds(p));
 	}
 
 	/** Every point in the grid with its value, row by row. */

@@ -78,18 +78,16 @@ describe("scaffoldProject", () => {
 		expect(pkg.scripts.test).toBe("vitest");
 	});
 
-	test("writes a TypeScript config aliasing @/ to the solutions directory", async () => {
+	test("writes a TypeScript config aliasing @/ to src", async () => {
 		await scaffold({ solutionsDir: "my-solutions" });
 
 		const tsconfig = JSON.parse(
 			fs.readFileSync(path.join(tempDir, "tsconfig.json"), "utf-8"),
 		);
-		expect(tsconfig.compilerOptions.paths).toEqual({
-			"@/*": ["./my-solutions/*"],
-		});
+		expect(tsconfig.compilerOptions.paths).toEqual({ "@/*": ["./src/*"] });
 	});
 
-	test("writes a vitest config aliasing @/ to the solutions directory", async () => {
+	test("writes a vitest config aliasing @/ to src", async () => {
 		await scaffold({ solutionsDir: "my-solutions" });
 
 		const config = fs.readFileSync(
@@ -97,7 +95,7 @@ describe("scaffoldProject", () => {
 			"utf-8",
 		);
 		expect(config).toContain('from "vitest/config"');
-		expect(config).toContain('"@": fileURLToPath(new URL("./my-solutions"');
+		expect(config).toContain('"@": fileURLToPath(new URL("./src"');
 	});
 
 	test("does not overwrite existing config files when augmenting a directory", async () => {
@@ -179,13 +177,13 @@ describe("scaffoldProject", () => {
 		expect(readme).not.toMatch(/\b(npm|pnpm|yarn)\b/);
 	});
 
-	test("copies the starter helpers into the solutions directory when accepted", async () => {
+	test("copies the starter helpers into src/utils when accepted", async () => {
 		await scaffold({ solutionsDir: "my-solutions", helpers: true });
 
-		const helpersDir = path.join(tempDir, "my-solutions/helpers");
+		const helpersDir = path.join(tempDir, "src/utils");
 		expect(fs.readdirSync(helpersDir).sort()).toEqual([
 			"grid.ts",
-			"neighbours.ts",
+			"neighbors.ts",
 			"point.ts",
 			"queue.ts",
 		]);
@@ -197,11 +195,11 @@ describe("scaffoldProject", () => {
 	test("writes no starter helpers when declined", async () => {
 		await scaffold({ helpers: false });
 
-		expect(fs.existsSync(path.join(tempDir, "solutions/helpers"))).toBe(false);
+		expect(fs.existsSync(path.join(tempDir, "src/utils"))).toBe(false);
 	});
 
 	test("leaves existing starter helpers alone when augmenting a directory", async () => {
-		const helpersDir = path.join(tempDir, "solutions/helpers");
+		const helpersDir = path.join(tempDir, "src/utils");
 		fs.mkdirSync(helpersDir, { recursive: true });
 		fs.writeFileSync(path.join(helpersDir, "grid.ts"), "// mine\n");
 

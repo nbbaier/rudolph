@@ -4,7 +4,7 @@ Rudolph runs on Bun only. Run these from inside a Project, through its package s
 
 ### Project
 
--  **`bunx @nbbaier/rudolph init`** — Scaffold a Bun Project in the current directory: `package.json` (scripts calling `rudolph` directly, plus a `test` script running vitest), `.env`, `tsconfig.json` and `vitest.config.ts` with an `@/` alias for the solutions directory, and optionally the starter helpers in `<solutionsDir>/helpers`. Writes no lint or format tooling.
+-  **`bunx @nbbaier/rudolph init`** — Scaffold a Bun Project in the current directory: `package.json` (scripts calling `rudolph` directly, plus a `test` script running vitest), `.env`, `tsconfig.json` and `vitest.config.ts` with an `@/` alias for `src/`, and optionally the starter helpers in `src/utils`. Writes no lint or format tooling.
    -  `-y, --yes`: Skip prompts and use defaults
    -  `--dry-run`: Show what would be done without making changes
    -  `--solutions-dir <dir>`: Folder for daily Solutions (default: `solutions`)

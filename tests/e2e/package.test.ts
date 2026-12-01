@@ -63,7 +63,7 @@ test("the Package contains the starter helper templates", () => {
 	expect(packedFiles).toEqual(
 		expect.arrayContaining([
 			"templates/starter-helpers/grid.ts",
-			"templates/starter-helpers/neighbours.ts",
+			"templates/starter-helpers/neighbors.ts",
 			"templates/starter-helpers/point.ts",
 			"templates/starter-helpers/queue.ts",
 		]),

@@ -204,7 +204,8 @@ async function handleHelpers(ctx: InitContext): Promise<void> {
 				? true
 				: await handleConfirmPrompt(
 						{
-							message: `Copy starter helpers (point, direction, neighbours, grid, queue) into ./${ctx.solutionsDir}/helpers?`,
+							message:
+								"Copy starter helpers (point, direction, neighbors, grid, queue) into ./src/utils?",
 							initialValue: true,
 						},
 						() => ctx.exit(1),
@@ -214,7 +215,7 @@ async function handleHelpers(ctx: InitContext): Promise<void> {
 	await info(
 		"helpers",
 		ctx.helpers
-			? `Starter helpers will live in ./${ctx.solutionsDir}/helpers`
+			? "Starter helpers will live in ./src/utils"
 			: "Skipped starter helpers",
 	);
 }

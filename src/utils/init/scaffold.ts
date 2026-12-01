@@ -127,7 +127,13 @@ My solutions for Advent of Code ${year}.
 `;
 }
 
-function generateTsconfig(solutionsDir: string) {
+/** The Project's source directory, which the `@/` alias points at. */
+const SOURCE_DIR = "src";
+
+/** Where the starter helpers go, inside the source directory. */
+const HELPERS_DIR = path.join(SOURCE_DIR, "utils");
+
+function generateTsconfig() {
 	const tsconfig = {
 		compilerOptions: {
 			lib: ["ESNext"],
@@ -142,7 +148,7 @@ function generateTsconfig(solutionsDir: string) {
 			skipLibCheck: true,
 			types: ["bun"],
 			paths: {
-				"@/*": [`./${solutionsDir}/*`],
+				"@/*": [`./${SOURCE_DIR}/*`],
 			},
 		},
 		exclude: ["node_modules", "dist"],
@@ -150,14 +156,14 @@ function generateTsconfig(solutionsDir: string) {
 	return `${JSON.stringify(tsconfig, null, 2)}\n`;
 }
 
-function generateVitestConfig(solutionsDir: string) {
+function generateVitestConfig() {
 	return `import { fileURLToPath } from "node:url";
 import { defineConfig } from "vitest/config";
 
 export default defineConfig({
 	resolve: {
 		alias: {
-			"@": fileURLToPath(new URL("./${solutionsDir}", import.meta.url)),
+			"@": fileURLToPath(new URL("./${SOURCE_DIR}", import.meta.url)),
 		},
 	},
 });
@@ -190,7 +196,7 @@ type ScaffoldContext = {
 	aocYear: string;
 	aocUserAgent: string;
 	solutionsDir: string;
-	/** Copy the starter helpers into `<solutionsDir>/helpers`. */
+	/** Copy the starter helpers into `src/utils`. */
 	helpers?: boolean;
 };
 
@@ -212,9 +218,9 @@ function findHelperTemplatesDir(): string {
 	}
 }
 
-async function copyHelpers(projectDir: string, solutionsDir: string) {
+async function copyHelpers(projectDir: string) {
 	const source = findHelperTemplatesDir();
-	const target = path.join(projectDir, solutionsDir, "helpers");
+	const target = path.join(projectDir, HELPERS_DIR);
 	await fs.promises.mkdir(target, { recursive: true });
 	for (const file of await fs.promises.readdir(source)) {
 		const content = await fs.promises.readFile(
@@ -252,15 +258,15 @@ export async function scaffoldProject(ctx: ScaffoldContext) {
 	await fs.promises.writeFile(path.resolve(projectDir, "README.md"), readme);
 	await writeIfAbsent(
 		path.resolve(projectDir, "tsconfig.json"),
-		generateTsconfig(ctx.solutionsDir),
+		generateTsconfig(),
 	);
 	await writeIfAbsent(
 		path.resolve(projectDir, "vitest.config.ts"),
-		generateVitestConfig(ctx.solutionsDir),
+		generateVitestConfig(),
 	);
 
 	if (ctx.helpers) {
-		await copyHelpers(projectDir, ctx.solutionsDir);
+		await copyHelpers(projectDir);
 	}
 
 	await ensureGitignore(projectDir, [
