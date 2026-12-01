@@ -13,6 +13,7 @@ const DEV_DEP_FALLBACKS = {
 		"",
 	),
 	"@types/bun": rudolphPkg.devDependencies["@types/bun"].replace(/^[\^~]/, ""),
+	vitest: rudolphPkg.devDependencies.vitest.replace(/^[\^~]/, ""),
 } as const;
 
 export async function scaffold(
@@ -100,6 +101,7 @@ function generatePackageJson(
 			setup: "rudolph setup",
 			"run:input": "rudolph run input",
 			"run:sample": "rudolph run sample",
+			test: "vitest",
 		},
 		devDependencies,
 		packageManager: `bun@${Bun.version}`,
@@ -121,7 +123,50 @@ My solutions for Advent of Code ${year}.
 - \`bun run setup\` to prepare a day (defaults to today)
 - \`bun run run:sample\` to run solutions on the sample input
 - \`bun run run:input\` to run solutions on the real input
+- \`bun run test\` to test solutions with vitest
 `;
+}
+
+function generateTsconfig(solutionsDir: string) {
+	const tsconfig = {
+		compilerOptions: {
+			lib: ["ESNext"],
+			target: "ESNext",
+			module: "Preserve",
+			moduleDetection: "force",
+			moduleResolution: "bundler",
+			allowImportingTsExtensions: true,
+			verbatimModuleSyntax: true,
+			noEmit: true,
+			strict: true,
+			skipLibCheck: true,
+			types: ["bun"],
+			paths: {
+				"@/*": [`./${solutionsDir}/*`],
+			},
+		},
+		exclude: ["node_modules", "dist"],
+	};
+	return `${JSON.stringify(tsconfig, null, 2)}\n`;
+}
+
+function generateVitestConfig(solutionsDir: string) {
+	return `import { fileURLToPath } from "node:url";
+import { defineConfig } from "vitest/config";
+
+export default defineConfig({
+	resolve: {
+		alias: {
+			"@": fileURLToPath(new URL("./${solutionsDir}", import.meta.url)),
+		},
+	},
+});
+`;
+}
+
+async function writeIfAbsent(filePath: string, content: string) {
+	if (fs.existsSync(filePath)) return;
+	await fs.promises.writeFile(filePath, content);
 }
 
 async function ensureGitignore(cwd: string, entries: string[]): Promise<void> {
@@ -172,6 +217,14 @@ export async function scaffoldProject(ctx: ScaffoldContext) {
 	);
 	await fs.promises.writeFile(path.resolve(projectDir, ".env"), envFile);
 	await fs.promises.writeFile(path.resolve(projectDir, "README.md"), readme);
+	await writeIfAbsent(
+		path.resolve(projectDir, "tsconfig.json"),
+		generateTsconfig(ctx.solutionsDir),
+	);
+	await writeIfAbsent(
+		path.resolve(projectDir, "vitest.config.ts"),
+		generateVitestConfig(ctx.solutionsDir),
+	);
 
 	await ensureGitignore(projectDir, [
 		"node_modules",
