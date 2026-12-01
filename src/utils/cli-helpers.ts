@@ -111,11 +111,12 @@ export function withDayYearArguments(
 export function buildDayPaths(year: string, day: string, outputDir?: string) {
 	const dir = outputDir ?? getOutputDir();
 	const dayPath = getDayPath(year, day, dir);
+	const dayName = path.basename(dayPath);
 	return {
 		dayPath,
 		solution: path.resolve(dayPath, "index.ts"),
 		puzzle: path.resolve(dayPath, "puzzle.md"),
-		test: path.resolve(dayPath, `day${day}.test.ts`),
+		test: path.resolve(dayPath, `${dayName}.test.ts`),
 		sample: path.resolve(dayPath, "sample.txt"),
 		input: path.resolve(dayPath, "input.txt"),
 		scratch: path.resolve(dayPath, "scratch.ts"),

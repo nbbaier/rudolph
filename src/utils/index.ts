@@ -31,7 +31,7 @@ export function getDayPath(
 
 const TEST_TEMPLATE = `import { runTests } from "@nbbaier/rudolph/test";
 
-runTests();
+await runTests({});
 `;
 
 export async function createSolutionFile(targetPath: string): Promise<void> {

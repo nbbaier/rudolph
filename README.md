@@ -221,7 +221,7 @@ charGrid("ab\ncd\n"); // [["a", "b"], ["c", "d"]]
 ```typescript
 import { runTests } from "@nbbaier/rudolph/test";
 
-runTests();
+await runTests({});
 ```
 
 `runTests` finds the day's directory from the calling file, loads the Solution from its `index.ts` and registers one group of tests for the day. Run them with `bun run test`.
@@ -229,7 +229,7 @@ runTests();
 Give a part a **bare expected answer** to check it against the day's Sample (`sample.txt`):
 
 ```typescript
-runTests({ p1: 142, p2: 281 });
+await runTests({ p1: 142, p2: 281 });
 ```
 
 Or give a part a **list of Examples**. Each Example has an `output` (the expected answer) and either an inline `input` or the name of a `file` in the day's directory. Each part can have its own Examples, and each Example is reported as its own test:
@@ -237,7 +237,7 @@ Or give a part a **list of Examples**. Each Example has an `output` (the expecte
 ```typescript
 import { runTests } from "@nbbaier/rudolph/test";
 
-runTests({
+await runTests({
 	p1: [
 		{ input: "(())", output: 0 },
 		{ input: "(((", output: 3 },
@@ -252,7 +252,7 @@ runTests({
 - An omitted part is a todo test.
 - A bare answer for a day with a missing or empty Sample fails, telling you to use Examples.
 - An expected answer for a part the Solution does not define fails.
-- Pass `dir` to override the day's directory if detection fails: `runTests({ dir: import.meta.dirname, p1: 42 })`.
+- Pass `dir` to override the day's directory if detection fails: `await runTests({ dir: import.meta.dirname, p1: 42 })`.
 
 The `Example` type is exported from `@nbbaier/rudolph/test`.
 

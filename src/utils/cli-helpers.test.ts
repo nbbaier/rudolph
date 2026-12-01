@@ -130,11 +130,11 @@ describe("buildDayPaths", () => {
 		expect(paths.puzzle).toBe("/custom/path/2023/day25/puzzle.md");
 	});
 
-	test("does not pad day in buildDayPaths (getDayPath handles padding)", () => {
+	test("zero-pads the day in the directory and the test file name", () => {
 		const paths = buildDayPaths("2024", "1", "./aoc");
 
 		expect(paths.dayPath).toContain("day01");
-		expect(paths.test).toContain("day1.test.ts");
+		expect(paths.test).toEndWith("day01/day01.test.ts");
 	});
 });
 

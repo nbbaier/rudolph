@@ -146,7 +146,7 @@ describe("writeDayFiles", () => {
 		);
 		expect(fs.readFileSync(paths.sample, "utf-8")).toBe("");
 		expect(fs.readFileSync(paths.test, "utf-8")).toBe(
-			'import { runTests } from "@nbbaier/rudolph/test";\n\nrunTests();\n',
+			'import { runTests } from "@nbbaier/rudolph/test";\n\nawait runTests({});\n',
 		);
 	});
 
@@ -165,6 +165,6 @@ describe("writeDayFiles", () => {
 		fs.writeFileSync(paths.test, "my tests");
 
 		expect(await writeDayFiles(paths, true)).toBe(true);
-		expect(fs.readFileSync(paths.test, "utf-8")).toContain("runTests();");
+		expect(fs.readFileSync(paths.test, "utf-8")).toContain("await runTests({});");
 	});
 });

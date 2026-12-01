@@ -268,6 +268,7 @@ const examples: Example[] = [
 runTests({ p1: examples, p2: 3 });
 // @ts-expect-error an Example has inline input or a file, not both
 runTests({ p1: [{ input: "a", file: "small.txt", output: 1 }] });
+const registered: Promise<void> = runTests({});
 `,
 	);
 	fs.writeFileSync(

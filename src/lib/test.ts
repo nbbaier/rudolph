@@ -38,9 +38,11 @@ export interface RunTestsOptions {
 /**
  * Registers the day's tests: a part with a bare expected answer is checked by
  * running the day's Solution against the day's Sample; a part with Examples
- * gets one test per Example; an omitted part is a todo test.
+ * gets one test per Example; an omitted part is a todo test. Registration
+ * happens synchronously; the returned promise resolves once it is done, so a
+ * test file can `await runTests(...)`.
  */
-export function runTests(options: RunTestsOptions = {}): void {
+export async function runTests(options: RunTestsOptions = {}): Promise<void> {
 	const dir = path.resolve(options.dir ?? callerDirectory());
 	describe(dayName(dir), () => {
 		for (const part of ["p1", "p2"] as const) {
