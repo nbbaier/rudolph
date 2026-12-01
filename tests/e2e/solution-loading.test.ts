@@ -157,7 +157,7 @@ for (const esm of [true, false]) {
 		let dayPath: string;
 
 		beforeEach(() => {
-			workspace = fs.mkdtempSync(path.join(os.tmpdir(), "rudolph runner #"));
+			workspace = fs.mkdtempSync(path.join(os.tmpdir(), "rudolph solution #"));
 			if (esm) {
 				fs.writeFileSync(
 					path.join(workspace, "package.json"),
@@ -222,13 +222,36 @@ for (const esm of [true, false]) {
 			expect(result.stdout).toContain("p2: 44");
 		});
 
-		test("rejects a solution missing part two", () => {
+		test("runs a Solution that defines only part one", () => {
 			fs.writeFileSync(
 				path.join(dayPath, "index.ts"),
 				"export default { p1: () => 1 };",
 			);
 			const result = run();
+			expect(result.status, result.stderr).toBe(0);
+			expect(result.stdout).toContain("p1: 1");
+			expect(result.stdout).not.toContain("p2");
+		});
+
+		test("fails clearly when the requested part is not defined", () => {
+			fs.writeFileSync(
+				path.join(dayPath, "index.ts"),
+				"export default { p1: () => 1 };",
+			);
+			const result = run(["run", "sample", "2025", "01", "2"]);
 			expect(result.status).toBe(1);
+			expect(result.stderr).toContain("Solution");
+			expect(result.stderr).toContain("does not define p2");
+		});
+
+		test("rejects a default export that is not a Solution", () => {
+			fs.writeFileSync(
+				path.join(dayPath, "index.ts"),
+				"export default { p1: 1 };",
+			);
+			const result = run();
+			expect(result.status).toBe(1);
+			expect(result.stderr).toContain("Solution at");
 			expect(result.stderr).toContain("must default-export");
 		});
 
@@ -245,7 +268,7 @@ for (const esm of [true, false]) {
 						: ["answer", "2025", "01", "1", "--no-refresh"],
 				);
 				expect(result.status).toBe(1);
-				expect(result.stderr).toContain("Failed to import runner");
+				expect(result.stderr).toContain("Failed to import Solution");
 				expect(result.stderr).toContain("missing-helper");
 			});
 		}

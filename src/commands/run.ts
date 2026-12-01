@@ -25,5 +25,5 @@ export async function runCommand(
 		throw new NoSampleError(paths.sample, paths.test);
 	}
 	const inputPath = target === "sample" ? paths.sample : paths.input;
-	await runSolution(paths.runner, inputPath, true, part);
+	await runSolution(paths.solution, inputPath, true, part);
 }
