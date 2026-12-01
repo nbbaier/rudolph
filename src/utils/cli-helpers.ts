@@ -12,7 +12,7 @@ import {
 	RunnerNotFoundError,
 } from "../errors";
 import { getDayPath, loadFile } from ".";
-import { fileExists, isBun } from "./runtime";
+import { fileExists } from "./runtime";
 
 export const daySchema = z
 	.string()
@@ -141,28 +141,6 @@ function isValidRunner(mod: unknown): mod is RunnerModule {
 	return typeof def.p1 === "function" && typeof def.p2 === "function";
 }
 
-async function importRunner(runnerPath: string): Promise<unknown> {
-	const runnerUrl = pathToFileURL(runnerPath).href;
-	if (isBun) {
-		return import(runnerUrl);
-	}
-
-	const { tsImport } = await import("tsx/esm/api");
-	const mod: unknown = await tsImport(runnerUrl, import.meta.url);
-	// tsx treats .ts files as CommonJS in workspaces without type: "module".
-	// Node's CJS namespace then wraps the transpiled default export once more.
-	if (
-		!isValidRunner(mod) &&
-		mod &&
-		typeof mod === "object" &&
-		"default" in mod &&
-		isValidRunner(mod.default)
-	) {
-		return mod.default;
-	}
-	return mod;
-}
-
 export async function executeRunner(
 	runnerPath: string,
 	inputPath: string,
@@ -178,7 +156,7 @@ export async function executeRunner(
 
 	let mod: unknown;
 	try {
-		mod = await importRunner(runnerPath);
+		mod = await import(pathToFileURL(runnerPath).href);
 	} catch (e) {
 		throw new RunnerImportError(runnerPath, e instanceof Error ? e : undefined);
 	}
