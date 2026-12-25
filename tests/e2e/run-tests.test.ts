@@ -6,6 +6,7 @@ import path from "node:path";
 import { writeDayFiles } from "../../src/utils";
 import { buildDayPaths } from "../../src/utils/cli-helpers";
 import { scaffoldProject } from "../../src/utils/init/scaffold";
+import { buildPackage } from "../build";
 
 // runTests registers vitest tests, so it is exercised only by running vitest
 // as a subprocess inside a scaffolded Project and reading its JSON report.
@@ -153,12 +154,7 @@ function installPackage(projectDir: string): void {
 }
 
 beforeAll(async () => {
-	const build = spawnSync("bun", ["run", "build"], {
-		cwd: repoRoot,
-		encoding: "utf8",
-		timeout: 30_000,
-	});
-	expect(build.status, build.stderr).toBe(0);
+	buildPackage();
 
 	workspace = fs.mkdtempSync(path.join(os.tmpdir(), "rudolph-run-tests-"));
 	await scaffoldProject({

@@ -18,4 +18,6 @@ Repo conventions that tooling (`tsc`, Biome) does not enforce.
 ## Testing and verification
 
 - Place unit tests beside source files (`src/**/*.test.ts`); place integration and e2e tests under `tests/`.
-- Every code change is done when `bun test`, `bun run typecheck`, and `bun run lint` all pass.
+- Every code change is done when `bun run test`, `bun run typecheck`, and `bun run lint` all pass.
+- Run the suite with `bun run test`: it builds once and runs test files in parallel. A bare `bun test` gives the same results several times slower. Do not pass `--parallel` to a bare `bun test`: each e2e file then rebuilds `dist/` while others read it.
+- Tests that need the built Package call `buildPackage()` from `tests/build.ts` in `beforeAll`.
