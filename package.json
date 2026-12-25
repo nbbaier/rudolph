@@ -30,7 +30,7 @@
 	"scripts": {
 		"build": "tsdown",
 		"dev": "bun src/index.ts",
-		"test": "bun test",
+		"test": "bun run build && RUDOLPH_TEST_PREBUILT=1 bun test --parallel",
 		"lint": "biome check .",
 		"lint:fix": "biome check . --write",
 		"format": "biome format .",

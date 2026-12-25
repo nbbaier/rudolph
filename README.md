@@ -295,7 +295,7 @@ AOC_USER_AGENT=your.email@example.com
 bun install          # Install dependencies
 bun run build        # Build the CLI and the Library into dist/
 bun run dev          # Run the CLI from source
-bun test             # Run the tests
+bun run test         # Run the tests
 bun run typecheck    # Type check
 bun run lint         # Lint (Biome); lint:fix to apply fixes
 bun run format:fix   # Format

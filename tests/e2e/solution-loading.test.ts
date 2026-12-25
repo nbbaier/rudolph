@@ -11,18 +11,13 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { scaffoldProject } from "../../src/utils/init/scaffold";
+import { buildPackage } from "../build";
 
 const repoRoot = path.resolve(import.meta.dir, "../..");
 const cliPath = path.join(repoRoot, "dist/index.mjs");
 
 beforeAll(() => {
-	const build = spawnSync("bun", ["run", "build"], {
-		cwd: repoRoot,
-		encoding: "utf8",
-		timeout: 30_000,
-	});
-	expect(build.error).toBeUndefined();
-	expect(build.status, build.stderr).toBe(0);
+	buildPackage();
 }, 35_000);
 
 test("a generated Bun project's sample script runs the local CLI with Bun", async () => {

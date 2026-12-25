@@ -2,6 +2,7 @@ import { beforeAll, expect, test } from "bun:test";
 import { spawnSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
+import { buildPackage } from "../build";
 
 const repoRoot = path.resolve(import.meta.dir, "../..");
 
@@ -9,12 +10,7 @@ const repoRoot = path.resolve(import.meta.dir, "../..");
 let packedFiles: string[];
 
 beforeAll(() => {
-	const build = spawnSync("bun", ["run", "build"], {
-		cwd: repoRoot,
-		encoding: "utf8",
-		timeout: 30_000,
-	});
-	expect(build.status, build.stderr).toBe(0);
+	buildPackage();
 
 	const pack = spawnSync("bun", ["pm", "pack", "--dry-run"], {
 		cwd: repoRoot,

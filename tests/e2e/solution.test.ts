@@ -5,19 +5,14 @@ import os from "node:os";
 import path from "node:path";
 import { createSolutionFile } from "../../src/utils";
 import { scaffoldProject } from "../../src/utils/init/scaffold";
+import { buildPackage } from "../build";
 
 const repoRoot = path.resolve(import.meta.dir, "../..");
 const cliPath = path.join(repoRoot, "dist/index.mjs");
 const tscPath = path.join(repoRoot, "node_modules/.bin/tsc");
 
 beforeAll(() => {
-	const build = spawnSync("bun", ["run", "build"], {
-		cwd: repoRoot,
-		encoding: "utf8",
-		timeout: 30_000,
-	});
-	expect(build.error).toBeUndefined();
-	expect(build.status, build.stderr).toBe(0);
+	buildPackage();
 }, 35_000);
 
 let workspace: string;
