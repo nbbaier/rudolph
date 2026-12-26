@@ -297,6 +297,7 @@ bun run build        # Build the CLI and the Library into dist/
 bun run dev          # Run the CLI from source
 bun run test         # Run the tests
 bun run typecheck    # Type check
+bun run lint:boundaries  # Check package import boundaries
 bun run lint         # Lint (Biome); lint:fix to apply fixes
 bun run format:fix   # Format
 ```

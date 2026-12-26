@@ -36,6 +36,7 @@
 		"format": "biome format .",
 		"format:fix": "biome format . --write",
 		"typecheck": "tsc --noEmit",
+		"lint:boundaries": "depcruise src",
 		"prepublishOnly": "bun run build"
 	},
 	"publishConfig": {
@@ -83,8 +84,9 @@
 		"@types/jsdom": "^30.0.0",
 		"@types/mdast": "^4.0.4",
 		"@types/node": "^26.6.11",
+		"dependency-cruiser": "^18.9.1",
 		"tsdown": "^0.23.7",
-		"typescript": "^7.0.2",
+		"typescript": "^7.1.2",
 		"vitest": "^5.1.2"
 	}
 }
