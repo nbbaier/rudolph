@@ -35,7 +35,7 @@
 		"lint:fix": "biome check . --write",
 		"format": "biome format .",
 		"format:fix": "biome format . --write",
-		"typecheck": "tsc --noEmit",
+		"typecheck": "tsrs --noEmit",
 		"lint:boundaries": "depcruise src",
 		"prepublishOnly": "bun run build"
 	},
@@ -86,6 +86,7 @@
 		"@types/node": "^26.6.11",
 		"dependency-cruiser": "^18.9.1",
 		"tsdown": "^0.23.7",
+		"tsrs": "7.1.0",
 		"typescript": "^7.1.2",
 		"vitest": "^5.1.2"
 	}
